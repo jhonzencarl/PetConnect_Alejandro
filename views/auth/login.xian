@@ -1,0 +1,173 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetTrack | Admin Login</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #edf6fc;
+        }
+
+        .login-container {
+            width: 90%;
+            max-width: 420px;
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(40, 100, 150, 0.10);
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #2785c5;
+            font-size: 32px;
+            margin: 0 0 8px;
+        }
+
+        .logo p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        h2 {
+            color: #26364a;
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #34465a;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d5e1ed;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        input:focus {
+            border-color: #2785c5;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #2785c5;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #176ba7;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">
+        <h1>VetTrack</h1>
+        <p>Veterinary Consultation and Treatment Records Management System</p>
+    </div>
+
+    <h2>Administrator Login</h2>
+    <p class="description">Sign in to manage veterinary records.</p>
+
+    {{#if error_msg}}
+        {{#each error_msg}}
+            <div class="error">{{this}}</div>
+        {{/each}}
+    {{/if}}
+
+    <form action="/login" method="POST">
+
+        <div class="form-group">
+            <label>Email Address</label>
+            <input
+                type="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input
+                type="password"
+                name="password"
+                placeholder="Enter your password"
+                required
+            >
+        </div>
+
+        <button type="submit">Sign In</button>
+
+    </form>
+
+    <div class="footer">
+        PetCare Integrated Veterinary System
+    </div>
+
+</div>
+
+</body>
+</html>

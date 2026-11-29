@@ -1,0 +1,400 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetTrack | Owner Details</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #26364a;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #176ba7;
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .page-header p {
+            color: #718096;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(40,100,150,0.05);
+            margin-bottom: 22px;
+        }
+
+        .card h2 {
+            color: #176ba7;
+            font-size: 19px;
+            margin: 0 0 22px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        .detail-item {
+            min-width: 0;
+        }
+
+        .detail-label {
+            display: block;
+            color: #8998a8;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail-value {
+            color: #34495e;
+            font-size: 15px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .pet-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        th {
+            background: #eaf4fb;
+            color: #176ba7;
+            text-align: left;
+            padding: 14px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #edf1f5;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fbfe;
+        }
+
+        .pet-name {
+            color: #176ba7;
+            font-weight: bold;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2785c5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #176ba7;
+        }
+
+        .btn-edit {
+            background: #fff2d9;
+            color: #a56a00;
+        }
+
+        .btn-edit:hover {
+            background: #ffe8bd;
+        }
+
+        .btn-back {
+            background: #e8eef4;
+            color: #435466;
+        }
+
+        .btn-back:hover {
+            background: #dce5ed;
+        }
+
+        .btn-danger {
+            background: #e52222;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #bd1717;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .actions form {
+            margin: 0;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #8795a5;
+        }
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #d9f5e5;
+            color: #176b3a;
+        }
+
+        .error {
+            background: #ffe1e1;
+            color: #a82020;
+        }
+
+        @media(max-width: 768px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .details-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .actions {
+                align-items: stretch;
+            }
+
+            .actions .btn {
+                width: 100%;
+            }
+
+            .actions form {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="owners"}}
+
+    <main class="main">
+
+        <div class="page-header">
+            <div>
+                <h1>Owner Details</h1>
+                <p>View owner information and registered pets.</p>
+            </div>
+        </div>
+
+        {{#if success_msg}}
+            <div class="alert success">
+                {{success_msg}}
+            </div>
+        {{/if}}
+
+        {{#if error_msg}}
+            <div class="alert error">
+                {{error_msg}}
+            </div>
+        {{/if}}
+
+        <div class="card">
+
+            <h2>Owner Information</h2>
+
+            <div class="details-grid">
+
+                <div class="detail-item">
+                    <span class="detail-label">Owner ID</span>
+                    <span class="detail-value">#{{owner.id}}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Owner Name</span>
+                    <span class="detail-value">{{owner.ownerName}}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Contact Number</span>
+                    <span class="detail-value">{{owner.contactNumber}}</span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Email Address</span>
+                    <span class="detail-value">
+                        {{#if owner.email}}
+                            {{owner.email}}
+                        {{else}}
+                            Not provided
+                        {{/if}}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Complete Address</span>
+                    <span class="detail-value">
+                        {{#if owner.address}}
+                            {{owner.address}}
+                        {{else}}
+                            Not provided
+                        {{/if}}
+                    </span>
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Registered Pets</span>
+                    <span class="detail-value">
+                        {{owner.patients.length}} Pet(s)
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="actions">
+
+                <a href="/owners/{{owner.id}}/edit" class="btn btn-edit">
+                    Edit Owner
+                </a>
+
+                <a href="/owners" class="btn btn-back">
+                    Back to Owners
+                </a>
+
+                <form
+                    action="/owners/{{owner.id}}/delete"
+                    method="POST"
+                    onsubmit="return confirm('Are you sure you want to delete this owner?');"
+                >
+                    <button type="submit" class="btn btn-danger">
+                        Delete Owner
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>Registered Pets</h2>
+
+            <div class="table-wrap">
+
+                <table class="pet-table">
+
+                    <thead>
+                        <tr>
+                            <th>Patient ID</th>
+                            <th>Pet Name</th>
+                            <th>Species</th>
+                            <th>Breed</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {{#each owner.patients}}
+
+                            <tr>
+                                <td>#{{this.id}}</td>
+
+                                <td class="pet-name">
+                                    {{this.patientName}}
+                                </td>
+
+                                <td>{{this.species}}</td>
+
+                                <td>{{this.breed}}</td>
+
+                                <td>
+                                    <a
+                                        href="/patients/{{this.id}}"
+                                        class="btn btn-primary"
+                                    >
+                                        View Pet
+                                    </a>
+                                </td>
+                            </tr>
+
+                        {{else}}
+
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    This owner has no pets linked to their account yet.
+                                </td>
+                            </tr>
+
+                        {{/each}}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,365 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | VetTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #26364a;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .header h1 {
+            margin: 0 0 7px;
+            font-size: 27px;
+            color: #176ba7;
+        }
+
+        .subtitle {
+            color: #8494a5;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2785c5;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #176ba7;
+        }
+
+        .content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #e5f7ed;
+            color: #247447;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #b52c2c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .toolbar {
+            margin-bottom: 22px;
+        }
+
+        .filter-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .search {
+            flex: 1;
+            min-width: 220px;
+            max-width: 350px;
+            padding: 12px;
+            border: 1px solid #d5e3ee;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .filter-select {
+            padding: 12px;
+            border: 1px solid #d5e3ee;
+            border-radius: 7px;
+            background: white;
+            color: #26364a;
+            min-width: 130px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search:focus,
+        .filter-select:focus {
+            border-color: #2785c5;
+        }
+
+        .reset-btn {
+            color: #2785c5;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 10px;
+        }
+
+        .reset-btn:hover {
+            text-decoration: underline;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #eaf5fc;
+            color: #316b96;
+            text-align: left;
+            padding: 14px;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #edf1f5;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        tbody tr:hover td {
+            background: #f8fcff;
+        }
+
+        .action a {
+            display: inline-block;
+            text-decoration: none;
+            margin-right: 10px;
+            color: #2586c5;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .action a:hover {
+            text-decoration: underline;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #8795a3;
+        }
+
+        @media(max-width: 800px) {
+            .main {
+                margin-left: 250px;
+                padding: 20px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search,
+            .filter-select {
+                max-width: none;
+                width: 100%;
+            }
+
+            .content {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="patients"}}
+
+    <main class="main">
+
+        <div class="header">
+
+            <div>
+                <h1>Patient Management</h1>
+                <p class="subtitle">
+                    Manage registered animal patients and their information.
+                </p>
+            </div>
+
+            <a href="/patients/create" class="btn">
+                + Register Patient
+            </a>
+
+        </div>
+
+        <div class="messages">
+
+            {{#if success_msg}}
+                {{#each success_msg}}
+                    <div class="success">{{this}}</div>
+                {{/each}}
+            {{/if}}
+
+            {{#if error_msg}}
+                {{#each error_msg}}
+                    <div class="error">{{this}}</div>
+                {{/each}}
+            {{/if}}
+
+        </div>
+
+        <section class="content">
+
+            <div class="toolbar">
+
+                <form action="/patients" method="GET" class="filter-form">
+
+                    <input
+                        type="text"
+                        name="search"
+                        class="search"
+                        placeholder="Search patient, breed, owner, or contact..."
+                        value="{{search}}"
+                    >
+
+                    <select name="species" class="filter-select">
+
+                        <option value="">All Species</option>
+
+                        <option value="Dog" {{#if (eq selectedSpecies "Dog")}}selected{{/if}}>Dog</option>
+                        <option value="Cat" {{#if (eq selectedSpecies "Cat")}}selected{{/if}}>Cat</option>
+                        <option value="Bird" {{#if (eq selectedSpecies "Bird")}}selected{{/if}}>Bird</option>
+                        <option value="Rabbit" {{#if (eq selectedSpecies "Rabbit")}}selected{{/if}}>Rabbit</option>
+                        <option value="Hamster" {{#if (eq selectedSpecies "Hamster")}}selected{{/if}}>Hamster</option>
+                        <option value="Others" {{#if (eq selectedSpecies "Others")}}selected{{/if}}>Others</option>
+
+                    </select>
+
+                    <select name="sex" class="filter-select">
+
+                        <option value="">All Sex</option>
+
+                        <option value="Male" {{#if (eq selectedSex "Male")}}selected{{/if}}>Male</option>
+                        <option value="Female" {{#if (eq selectedSex "Female")}}selected{{/if}}>Female</option>
+
+                    </select>
+
+                    <button type="submit" class="btn">
+                        Search / Filter
+                    </button>
+
+                    <a href="/patients" class="reset-btn">
+                        Reset
+                    </a>
+
+                </form>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Species</th>
+                            <th>Breed</th>
+                            <th>Sex</th>
+                            <th>Owner</th>
+                            <th>Contact Number</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {{#each patients}}
+
+                            <tr>
+                                <td>{{this.patientName}}</td>
+                                <td>{{this.species}}</td>
+                                <td>{{this.breed}}</td>
+                                <td>{{this.sex}}</td>
+                                <td>{{this.ownerName}}</td>
+                                <td>{{this.contactNumber}}</td>
+
+                                <td class="action">
+                                    <a href="/patients/{{this.id}}">View</a>
+                                    <a href="/patients/{{this.id}}/edit">Edit</a>
+                                </td>
+                            </tr>
+
+                        {{else}}
+
+                            <tr>
+                                <td colspan="7" class="empty">
+                                    No patient records found.
+                                    Try changing your search or filters.
+                                </td>
+                            </tr>
+
+                        {{/each}}
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

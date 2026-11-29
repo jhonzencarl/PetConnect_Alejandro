@@ -1,0 +1,566 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | VetTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263746;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #176ba7;
+            font-size: 27px;
+            margin: 0 0 8px;
+        }
+
+        .page-header p {
+            color: #718096;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .form-card {
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.05);
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .form-card h3 {
+            color: #176ba7;
+            margin: 0 0 22px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e7eef5;
+        }
+
+        .consultation-info {
+            background: #edf6fc;
+            border: 1px solid #d7e9f6;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #42566b;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #d7e3ed;
+            border-radius: 8px;
+            outline: none;
+            font-size: 13px;
+            background: #fff;
+            color: #26364a;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2785c5;
+            box-shadow: 0 0 0 3px rgba(39,133,197,.10);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .required {
+            color: #d9534f;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #718096;
+            margin-top: 7px;
+            line-height: 1.5;
+        }
+
+        .custom-field {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #e7eef5;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #2785c5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #176ba7;
+        }
+
+        .btn-cancel {
+            background: #e8f2f9;
+            color: #176ba7;
+        }
+
+        .btn-cancel:hover {
+            background: #d9ebf8;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .error {
+            background: #fde2e2;
+            color: #a83232;
+        }
+
+        @media(max-width: 800px) {
+            .main {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="prescriptions"}}
+
+    <main class="main">
+
+        <div class="page-header">
+            <h1>Add Prescription</h1>
+            <p>Record medication prescribed for a consultation.</p>
+        </div>
+
+        {{#if error_msg}}
+            {{#each error_msg}}
+                <div class="message error">{{this}}</div>
+            {{/each}}
+        {{/if}}
+
+        <section class="form-card">
+
+            <h3>Prescription Information</h3>
+
+            {{#if consultation}}
+                <div class="consultation-info">
+                    <strong>Consultation ID:</strong>
+                    {{consultation.id}}
+                    <br>
+                    <strong>Patient:</strong>
+                    {{consultation.Patient.patientName}}
+                    <br>
+                    <strong>Consultation Date:</strong>
+                    {{consultation.consultationDate}}
+                </div>
+            {{/if}}
+
+            <form
+                id="prescriptionForm"
+                method="POST"
+                action="{{#if consultation}}/consultations/{{consultation.id}}/prescriptions{{else}}/prescriptions{{/if}}"
+            >
+
+                <div class="form-grid">
+
+                    {{#unless consultation}}
+                        <div class="form-group full">
+                            <label for="consultationId">
+                                Consultation / Patient
+                                <span class="required">*</span>
+                            </label>
+
+                            <select
+                                name="consultationId"
+                                id="consultationId"
+                                required
+                            >
+                                <option value="">Select consultation</option>
+
+                                {{#each consultations}}
+                                    <option value="{{this.id}}">
+                                        Consultation #{{this.id}} -
+                                        {{this.Patient.patientName}}
+                                        ({{this.consultationDate}})
+                                    </option>
+                                {{else}}
+                                    <option value="" disabled>
+                                        No consultation records found
+                                    </option>
+                                {{/each}}
+                            </select>
+
+                            <small class="hint">
+                                Select the consultation associated with this prescription.
+                            </small>
+                        </div>
+                    {{/unless}}
+
+                    <div class="form-group">
+                        <label for="prescriptionDate">
+                            Prescription Date <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            name="prescriptionDate"
+                            id="prescriptionDate"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="medicationName">
+                            Medication Name <span class="required">*</span>
+                        </label>
+
+                        <select
+                            name="medicationName"
+                            id="medicationName"
+                            required
+                        >
+                            <option value="">Select medication</option>
+
+                            <optgroup label="Antibiotics">
+                                <option value="Amoxicillin">Amoxicillin</option>
+                                <option value="Amoxicillin-Clavulanate">Amoxicillin-Clavulanate</option>
+                                <option value="Cephalexin">Cephalexin</option>
+                                <option value="Doxycycline">Doxycycline</option>
+                                <option value="Metronidazole">Metronidazole</option>
+                                <option value="Enrofloxacin">Enrofloxacin</option>
+                            </optgroup>
+
+                            <optgroup label="Antiparasitic Medicines">
+                                <option value="Fenbendazole">Fenbendazole</option>
+                                <option value="Pyrantel Pamoate">Pyrantel Pamoate</option>
+                                <option value="Praziquantel">Praziquantel</option>
+                                <option value="Ivermectin">Ivermectin</option>
+                            </optgroup>
+
+                            <optgroup label="Pain and Anti-inflammatory Medicines">
+                                <option value="Meloxicam">Meloxicam</option>
+                                <option value="Carprofen">Carprofen</option>
+                                <option value="Prednisolone">Prednisolone</option>
+                            </optgroup>
+
+                            <option value="Other">Other (Enter manually)</option>
+                        </select>
+
+                        <input
+                            type="text"
+                            id="customMedication"
+                            class="custom-field"
+                            placeholder="Enter medication name"
+                        >
+
+                        <small class="hint">
+                            Medication suitability depends on the animal and diagnosis.
+                        </small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dosage">
+                            Dosage <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="dosage"
+                            id="dosage"
+                            placeholder="e.g. 250 mg"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="frequency">
+                            Frequency <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="frequency"
+                            id="frequency"
+                            placeholder="e.g. Twice daily"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="duration">
+                            Duration <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="duration"
+                            id="duration"
+                            placeholder="e.g. 7 days"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantity">Quantity</label>
+
+                        <input
+                            type="number"
+                            name="quantity"
+                            id="quantity"
+                            min="1"
+                            placeholder="Enter quantity"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="veterinarianName">Veterinarian Name</label>
+
+                        <select
+                            name="veterinarianName"
+                            id="veterinarianName"
+                        >
+                            <option value="">Select veterinarian</option>
+
+                            {{#each veterinarians}}
+                                <option value="{{this.fullName}}">
+                                    {{this.fullName}}
+                                </option>
+                            {{/each}}
+
+                            <option value="Other">Other (Enter manually)</option>
+                        </select>
+
+                        <input
+                            type="text"
+                            id="customVeterinarian"
+                            class="custom-field"
+                            placeholder="Enter veterinarian name"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Prescription Status</label>
+
+                        <select name="status" id="status">
+                            <option value="Active">Active</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Discontinued">Discontinued</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="instructions">
+                            Administration Instructions
+                        </label>
+
+                        <textarea
+                            name="instructions"
+                            id="instructions"
+                            placeholder="Enter instructions for administering the medication..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="remarks">Remarks</label>
+
+                        <textarea
+                            name="remarks"
+                            id="remarks"
+                            placeholder="Additional prescription notes..."
+                        ></textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <a
+                        href="{{#if consultation}}/consultations/{{consultation.id}}/prescriptions{{else}}/prescriptions{{/if}}"
+                        class="btn btn-cancel"
+                    >
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Prescription
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script>
+        // Set today's date using local time
+        const dateInput = document.getElementById("prescriptionDate");
+        const today = new Date();
+
+        const localDate = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
+
+        dateInput.value = localDate;
+        dateInput.max = localDate;
+
+        // Medication dropdown
+        const medicationSelect = document.getElementById("medicationName");
+        const customMedication = document.getElementById("customMedication");
+
+        medicationSelect.addEventListener("change", function () {
+            const isOther = this.value === "Other";
+
+            customMedication.style.display = isOther ? "block" : "none";
+            customMedication.required = isOther;
+
+            if (!isOther) {
+                customMedication.value = "";
+            }
+        });
+
+        // Veterinarian dropdown
+        const veterinarianSelect = document.getElementById("veterinarianName");
+        const customVeterinarian = document.getElementById("customVeterinarian");
+
+        veterinarianSelect.addEventListener("change", function () {
+            const isOther = this.value === "Other";
+
+            customVeterinarian.style.display = isOther ? "block" : "none";
+            customVeterinarian.required = isOther;
+
+            if (!isOther) {
+                customVeterinarian.value = "";
+            }
+        });
+
+        // Replace Other with manually entered values before submission
+        document.getElementById("prescriptionForm").addEventListener("submit", function (event) {
+
+            if (medicationSelect.value === "Other") {
+                const medication = customMedication.value.trim();
+
+                if (!medication) {
+                    event.preventDefault();
+                    customMedication.focus();
+                    return;
+                }
+
+                medicationSelect.add(
+                    new Option(medication, medication, true, true)
+                );
+
+                medicationSelect.value = medication;
+            }
+
+            if (veterinarianSelect.value === "Other") {
+                const veterinarian = customVeterinarian.value.trim();
+
+                if (!veterinarian) {
+                    event.preventDefault();
+                    customVeterinarian.focus();
+                    return;
+                }
+
+                veterinarianSelect.add(
+                    new Option(veterinarian, veterinarian, true, true)
+                );
+
+                veterinarianSelect.value = veterinarian;
+            }
+        });
+    </script>
+
+</body>
+</html>

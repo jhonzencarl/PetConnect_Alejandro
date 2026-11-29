@@ -1,0 +1,426 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetTrack | Add Treatment</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263746;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        /* HEADING STAYS ON THE LEFT */
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #176ba7;
+            font-size: 27px;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        /* ONLY THE FORM IS CENTERED */
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            box-shadow: 0 3px 12px rgba(30,80,120,.05);
+        }
+
+        .consultation-info {
+            background: #edf6fc;
+            border-left: 4px solid #2785c5;
+            padding: 15px;
+            border-radius: 7px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #40546a;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5e1eb;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+            color: #263746;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2785c5;
+            box-shadow: 0 0 0 2px rgba(39,133,197,.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        .custom-field {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .hint {
+            display: block;
+            color: #8493a3;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #2785c5;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #176ba7;
+        }
+
+        .btn-secondary {
+            background: #718096;
+        }
+
+        .btn-secondary:hover {
+            background: #526477;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media(max-width: 800px) {
+            .main {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="treatments"}}
+
+    <main class="main">
+
+        <div class="page-header">
+            <h1>Add Treatment</h1>
+            <p class="subtitle">
+                Record a treatment provided during a consultation.
+            </p>
+        </div>
+
+        <div class="form-container">
+
+            {{#if error_msg}}
+                {{#each error_msg}}
+                    <div class="alert alert-error">{{this}}</div>
+                {{/each}}
+            {{/if}}
+
+            {{#if consultation}}
+
+                <div class="consultation-info">
+                    <strong>Consultation ID:</strong>
+                    {{consultation.id}}<br>
+
+                    <strong>Consultation Date:</strong>
+                    {{consultation.consultationDate}}<br>
+
+                    <strong>Chief Complaint:</strong>
+                    {{consultation.chiefComplaint}}
+                </div>
+
+            {{else}}
+
+                <div class="form-group">
+                    <label for="consultationId">
+                        Select Consultation <span class="required">*</span>
+                    </label>
+
+                    <select
+                        name="consultationId"
+                        id="consultationId"
+                        form="treatmentForm"
+                        required
+                    >
+                        <option value="">Select consultation</option>
+
+                        {{#each consultations}}
+                            <option value="{{this.id}}">
+                                Consultation #{{this.id}} -
+                                {{this.Patient.patientName}}
+                                ({{this.consultationDate}})
+                            </option>
+                        {{else}}
+                            <option value="" disabled>
+                                No consultations found
+                            </option>
+                        {{/each}}
+                    </select>
+
+                    <span class="hint">
+                        Select the consultation associated with this treatment.
+                    </span>
+                </div>
+
+            {{/if}}
+
+            <form
+                id="treatmentForm"
+                action="{{#if consultation}}/consultations/{{consultation.id}}/treatments{{else}}/treatments{{/if}}"
+                method="POST"
+            >
+
+                <div class="form-group">
+                    <label for="treatmentDate">
+                        Treatment Date <span class="required">*</span>
+                    </label>
+
+                    <input type="date" name="treatmentDate" id="treatmentDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="treatmentName">
+                        Treatment Type <span class="required">*</span>
+                    </label>
+
+                    <select name="treatmentName" id="treatmentName" required>
+                        <option value="">Select treatment type</option>
+
+                        <optgroup label="Wound and Skin Care">
+                            <option value="Wound Cleaning">Wound Cleaning</option>
+                            <option value="Wound Dressing">Wound Dressing</option>
+                            <option value="Bandaging">Bandaging</option>
+                            <option value="Skin Treatment">Skin Treatment</option>
+                            <option value="Tick and Flea Treatment">Tick and Flea Treatment</option>
+                        </optgroup>
+
+                        <optgroup label="Medical Procedures">
+                            <option value="Fluid Therapy">Fluid Therapy</option>
+                            <option value="Nebulization">Nebulization</option>
+                            <option value="Injection Administration">Injection Administration</option>
+                            <option value="Oxygen Therapy">Oxygen Therapy</option>
+                        </optgroup>
+
+                        <optgroup label="Cleaning and Care">
+                            <option value="Ear Cleaning">Ear Cleaning</option>
+                            <option value="Dental Cleaning">Dental Cleaning</option>
+                            <option value="Nail Trimming">Nail Trimming</option>
+                            <option value="Bathing and Grooming">Bathing and Grooming</option>
+                        </optgroup>
+
+                        <optgroup label="Other Procedures">
+                            <option value="Physical Therapy">Physical Therapy</option>
+                            <option value="Post-operative Care">Post-operative Care</option>
+                            <option value="Surgical Wound Care">Surgical Wound Care</option>
+                        </optgroup>
+
+                        <option value="Other">Other (Enter manually)</option>
+                    </select>
+
+                    <input
+                        type="text"
+                        id="customTreatment"
+                        class="custom-field"
+                        placeholder="Enter treatment type"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Treatment Description</label>
+
+                    <textarea
+                        name="description"
+                        id="description"
+                        placeholder="Describe the treatment provided..."
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="veterinarianName">Veterinarian Name</label>
+
+                    <select name="veterinarianName" id="veterinarianName">
+                        <option value="">Select veterinarian</option>
+
+                        {{#each veterinarians}}
+                            <option value="{{this.fullName}}">
+                                {{this.fullName}}
+                            </option>
+                        {{else}}
+                            <option value="" disabled>
+                                No active veterinarians found
+                            </option>
+                        {{/each}}
+                    </select>
+
+                    <span class="hint">
+                        Choices are loaded from active veterinarian accounts in User Management.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Treatment Status</label>
+
+                    <select name="status" id="status">
+                        <option value="Pending">Pending</option>
+                        <option value="Ongoing">Ongoing</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="remarks">Remarks</label>
+
+                    <textarea
+                        name="remarks"
+                        id="remarks"
+                        placeholder="Enter additional observations or remarks..."
+                    ></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn">
+                        Save Treatment
+                    </button>
+
+                    <a
+                        href="{{#if consultation}}/consultations/{{consultation.id}}/treatments{{else}}/treatments{{/if}}"
+                        class="btn btn-secondary"
+                    >
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+    </main>
+
+    <script>
+        const dateInput = document.getElementById("treatmentDate");
+        const today = new Date();
+
+        const localDate = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
+
+        dateInput.value = localDate;
+        dateInput.max = localDate;
+
+        const treatmentSelect = document.getElementById("treatmentName");
+        const customTreatment = document.getElementById("customTreatment");
+
+        treatmentSelect.addEventListener("change", function () {
+            const isOther = this.value === "Other";
+
+            customTreatment.style.display = isOther ? "block" : "none";
+            customTreatment.required = isOther;
+
+            if (!isOther) {
+                customTreatment.value = "";
+            }
+        });
+
+        document.getElementById("treatmentForm").addEventListener("submit", function (event) {
+            if (treatmentSelect.value === "Other") {
+                const treatment = customTreatment.value.trim();
+
+                if (!treatment) {
+                    event.preventDefault();
+                    customTreatment.focus();
+                    return;
+                }
+
+                treatmentSelect.add(
+                    new Option(treatment, treatment, true, true)
+                );
+
+                treatmentSelect.value = treatment;
+            }
+        });
+    </script>
+
+</body>
+</html>

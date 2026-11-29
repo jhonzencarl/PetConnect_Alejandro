@@ -1,0 +1,361 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetTrack | New Consultation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #26364a;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        /* Heading stays on the left */
+        .topbar {
+            margin-bottom: 25px;
+        }
+
+        .topbar h1 {
+            margin: 0;
+            color: #176ba7;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 8px;
+            margin-bottom: 0;
+        }
+
+        /* Center only the form */
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 1050px;
+            margin: 0 auto;
+            box-shadow: 0 3px 12px rgba(40,100,150,0.05);
+        }
+
+        .section-title {
+            color: #176ba7;
+            font-size: 18px;
+            margin: 10px 0 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e4edf4;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #40566c;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5e3ee;
+            border-radius: 7px;
+            outline: none;
+            background: white;
+            color: #26364a;
+            font-size: 14px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2586c5;
+            box-shadow: 0 0 0 2px rgba(39,133,197,0.1);
+        }
+
+        .required {
+            color: #e05252;
+        }
+
+        .hint {
+            color: #8493a3;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #b52c2c;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e4edf4;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #2586c5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #176ba7;
+        }
+
+        .btn-secondary {
+            background: #e9f1f7;
+            color: #526579;
+        }
+
+        .btn-secondary:hover {
+            background: #dce9f2;
+        }
+
+        @media(max-width: 768px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .actions {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="consultations"}}
+
+    <main class="main">
+
+        <div class="topbar">
+            <h1>New Consultation</h1>
+            <p class="subtitle">
+                Record a veterinary consultation and its initial findings.
+            </p>
+        </div>
+
+        {{#if error_msg}}
+            {{#each error_msg}}
+                <div class="error">{{this}}</div>
+            {{/each}}
+        {{/if}}
+
+        <section class="form-container">
+
+            <form action="/consultations" method="POST">
+
+                <h2 class="section-title">Consultation Information</h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group full-width">
+                        <label for="patientId">
+                            Select Patient <span class="required">*</span>
+                        </label>
+
+                        <select name="patientId" id="patientId" required>
+                            <option value="">Select a registered patient</option>
+
+                            {{#each patients}}
+                                <option value="{{this.id}}">
+                                    {{this.patientName}} - {{this.species}} ({{this.breed}})
+                                </option>
+                            {{/each}}
+                        </select>
+
+                        <span class="hint">
+                            Only registered patients can be selected.
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="consultationDate">
+                            Consultation Date <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="date"
+                            name="consultationDate"
+                            id="consultationDate"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="veterinarianName">Veterinarian Name</label>
+
+                        <select
+                            name="veterinarianName"
+                            id="veterinarianName"
+                        >
+                            <option value="">Select veterinarian</option>
+
+                            {{#each veterinarians}}
+                                <option value="{{this.fullName}}">
+                                    {{this.fullName}}
+                                </option>
+                            {{else}}
+                                <option value="" disabled>
+                                    No active veterinarians found
+                                </option>
+                            {{/each}}
+                        </select>
+
+                        <span class="hint">
+                            Select from active veterinarian accounts registered in User Management.
+                        </span>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="chiefComplaint">
+                            Chief Complaint <span class="required">*</span>
+                        </label>
+
+                        <textarea
+                            name="chiefComplaint"
+                            id="chiefComplaint"
+                            placeholder="Describe the main reason for the consultation..."
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="symptoms">Symptoms</label>
+
+                        <textarea
+                            name="symptoms"
+                            id="symptoms"
+                            placeholder="Enter the symptoms observed or reported by the pet owner..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="diagnosis">Initial Diagnosis</label>
+
+                        <textarea
+                            name="diagnosis"
+                            id="diagnosis"
+                            placeholder="Enter the veterinarian's initial diagnosis..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="notes">Additional Notes</label>
+
+                        <textarea
+                            name="notes"
+                            id="notes"
+                            placeholder="Enter additional observations or instructions..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Consultation Status</label>
+
+                        <select name="status" id="status">
+                            <option value="Ongoing" selected>Ongoing</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="actions">
+                    <a href="/consultations" class="btn btn-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Consultation
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <script>
+        const dateInput = document.getElementById("consultationDate");
+
+        const today = new Date();
+
+        const localDate = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
+
+        dateInput.value = localDate;
+    </script>
+
+</body>
+</html>

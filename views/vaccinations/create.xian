@@ -1,0 +1,374 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | VetTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263746;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        /* Keep the heading on the left */
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            color: #176ba7;
+            font-size: 27px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        /* Center only the form */
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+            width: 100%;
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 14px;
+            color: #334e68;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5e1eb;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+            color: #263746;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2785c5;
+            box-shadow: 0 0 0 2px rgba(39,133,197,.12);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .hint {
+            color: #8493a3;
+            font-size: 12px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-save {
+            background: #2785c5;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #176ba7;
+        }
+
+        .btn-cancel {
+            background: #e7edf3;
+            color: #425466;
+        }
+
+        .btn-cancel:hover {
+            background: #d5e0e9;
+        }
+
+        @media(max-width: 800px) {
+            .main {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .form-card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="vaccinations"}}
+
+    <main class="main">
+
+        <div class="page-header">
+            <h1>Add Vaccination</h1>
+            <p>Record a new vaccination for a registered patient.</p>
+        </div>
+
+        <div class="form-card">
+
+            <form action="/vaccinations" method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="patientId">Patient *</label>
+
+                        <select name="patientId" id="patientId" required>
+                            <option value="">Select patient</option>
+
+                            {{#each patients}}
+                                <option value="{{this.id}}">
+                                    {{this.patientName}} ({{this.species}})
+                                </option>
+                            {{/each}}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="consultationId">
+                            Related Consultation (Optional)
+                        </label>
+
+                        <select name="consultationId" id="consultationId">
+                            <option value="">No consultation selected</option>
+
+                            {{#each consultations}}
+                                <option
+                                    value="{{this.id}}"
+                                    data-patient-id="{{this.patientId}}"
+                                >
+                                    Consultation #{{this.id}} - {{this.consultationDate}}
+                                </option>
+                            {{/each}}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vaccineName">Vaccine Name *</label>
+
+                        <input
+                            type="text"
+                            id="vaccineName"
+                            name="vaccineName"
+                            placeholder="e.g. Anti-Rabies Vaccine"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vaccinationDate">Vaccination Date *</label>
+
+                        <input
+                            type="date"
+                            id="vaccinationDate"
+                            name="vaccinationDate"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nextDueDate">Next Due Date</label>
+
+                        <input
+                            type="date"
+                            id="nextDueDate"
+                            name="nextDueDate"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="veterinarianName">Veterinarian Name</label>
+
+                        <select
+                            name="veterinarianName"
+                            id="veterinarianName"
+                        >
+                            <option value="">Select veterinarian</option>
+
+                            {{#each veterinarians}}
+                                <option value="{{this.fullName}}">
+                                    {{this.fullName}}
+                                </option>
+                            {{else}}
+                                <option value="" disabled>
+                                    No active veterinarians found
+                                </option>
+                            {{/each}}
+                        </select>
+
+                        <span class="hint">
+                            Select an active veterinarian registered in User Management.
+                        </span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="batchNumber">Batch Number</label>
+
+                        <input
+                            type="text"
+                            id="batchNumber"
+                            name="batchNumber"
+                            placeholder="Enter vaccine batch number"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Status</label>
+
+                        <select name="status" id="status">
+                            <option value="Completed" selected>Completed</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Overdue">Overdue</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="remarks">Remarks</label>
+
+                        <textarea
+                            name="remarks"
+                            id="remarks"
+                            placeholder="Additional vaccination notes..."
+                        ></textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a href="/vaccinations" class="btn btn-cancel">
+                        Cancel
+                    </a>
+
+                    <button type="submit" class="btn btn-save">
+                        Save Vaccination
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <script>
+        const patientSelect = document.getElementById("patientId");
+        const consultationSelect = document.getElementById("consultationId");
+
+        patientSelect.addEventListener("change", function () {
+            const selectedPatient = this.value;
+
+            Array.from(consultationSelect.options).forEach(option => {
+                if (!option.value) {
+                    option.hidden = false;
+                    return;
+                }
+
+                option.hidden = option.dataset.patientId !== selectedPatient;
+            });
+
+            const selectedOption = consultationSelect.selectedOptions[0];
+
+            if (selectedOption && selectedOption.hidden) {
+                consultationSelect.value = "";
+            }
+        });
+
+        const vaccinationDate = document.getElementById("vaccinationDate");
+        const nextDueDate = document.getElementById("nextDueDate");
+
+        const today = new Date();
+        const localToday = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
+
+        vaccinationDate.value = localToday;
+        vaccinationDate.max = localToday;
+        nextDueDate.min = localToday;
+
+        vaccinationDate.addEventListener("change", function () {
+            nextDueDate.min = this.value || localToday;
+
+            if (nextDueDate.value && nextDueDate.value < nextDueDate.min) {
+                nextDueDate.value = "";
+            }
+        });
+    </script>
+
+</body>
+</html>

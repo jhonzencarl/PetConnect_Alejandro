@@ -1,0 +1,38 @@
+
+<div class="vet-card">
+    <h2>Veterinarian Dashboard</h2>
+
+    <h3>Pending Appointments: {{pendingCount}}</h3>
+
+    <h3>Client Appointment Requests</h3>
+
+    <table class="records">
+        <thead>
+            <tr>
+                <th>Client</th>
+                <th>Pet</th>
+                <th>Service</th>
+                <th>Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {{#each appointments}}
+            <tr>
+                <td>{{this.clientName}}</td>
+                <td>{{this.petName}}</td>
+                <td>{{this.serviceType}}</td>
+                <td>{{this.appointmentDate}}</td>
+                <td>
+                    <span class="status">{{this.status}}</span>
+                </td>
+            </tr>
+            {{else}}
+            <tr>
+                <td colspan="5">No appointments yet.</td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+</div>

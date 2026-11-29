@@ -1,0 +1,41 @@
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#263445;font-family:Arial,sans-serif}.schedule-shell{margin-left:230px;padding:26px 30px;min-height:100vh}.schedule-top{display:flex;justify-content:space-between;align-items:center;background:#fff;padding:17px 20px;border-radius:11px;margin-bottom:20px}.schedule-top h1{font-size:21px;margin:0}.schedule-panel{background:#fff;border:1px solid #e6ebf1;border-radius:12px;padding:19px;margin-bottom:18px}.schedule-panel h2{font-size:16px;margin:0 0 14px}.flash{padding:11px 13px;border-radius:8px;margin-bottom:12px;font-size:13px}.success{background:#eaf7ef;color:#237348}.error{background:#fff0f0;color:#a33}.schedule-table-wrap{overflow-x:auto}.schedule-table{width:100%;min-width:1050px;border-collapse:collapse;font-size:12px}.schedule-table th,.schedule-table td{text-align:left;padding:12px 9px;border-bottom:1px solid #edf0f4;vertical-align:top}.schedule-table th{color:#788697;font-weight:700}.schedule-table input,.schedule-table select,.schedule-table textarea{width:100%;min-width:135px;padding:8px;border:1px solid #dce4ec;border-radius:6px;font:inherit}.schedule-table textarea{min-width:160px}.action-form{display:grid;gap:7px;min-width:190px}.btn{border:0;border-radius:6px;padding:9px 11px;cursor:pointer;font-weight:700;font-size:11px}.approve{background:#e6f6ec;color:#207347}.reject{background:#fff0f0;color:#a33}.complete{background:#eaf1ff;color:#285e9b}.cancel{background:#f1f3f5;color:#596879}.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eef2f7;color:#526174;font-size:10px;font-weight:bold}.status.Approved{background:#e8f7ef;color:#198754}.status.Pending{background:#fff5df;color:#9a6700}.status.Rejected,.status.Cancelled{background:#fdecec;color:#bd3d3d}.status.Completed{background:#eaf1ff;color:#2864a8}.hint{color:#7c8997;font-size:12px;line-height:1.5}@media(max-width:700px){.schedule-shell{margin-left:0;padding:14px}}
+</style>
+{{> sidebar activePage="appointments"}}
+<main class="schedule-shell">
+<header class="schedule-top"><div><h1>Appointment Scheduling</h1><div class="hint">Review client requests, assign veterinarians, and confirm clinic time slots.</div></div><div style="font-size:12px;color:#718096">Admin: {{user.fullName}}</div></header>
+{{#each success_msg}}<div class="flash success">{{this}}</div>{{/each}}
+{{#each error_msg}}<div class="flash error">{{this}}</div>{{/each}}
+<section class="schedule-panel"><h2>Appointment Requests & Schedule</h2><p class="hint">Only appointments approved by an admin become confirmed schedules. The system blocks the same veterinarian from receiving another approved appointment within the same 30-minute slot.</p>
+<div class="schedule-table-wrap"><table class="schedule-table"><thead><tr><th>Client / Contact</th><th>Pet & Service</th><th>Requested Date & Time</th><th>Current Status</th><th>Approve / Confirm Schedule</th><th>Actions</th></tr></thead><tbody>
+{{#each appointments}}
+<tr>
+<td><b>{{this.clientName}}</b><br><span class="hint">{{this.clientEmail}}</span></td>
+<td><b>{{this.petName}}</b><br>{{this.serviceType}}<br><span class="hint">{{this.notes}}</span></td>
+<td>{{this.appointmentDateLabel}}<br><span class="hint">Assigned vet: {{this.veterinarianName}}</span></td>
+<td><span class="status {{this.status}}">{{this.status}}</span><br><span class="hint">{{this.adminNote}}</span></td>
+<td>
+{{#if (eq this.status "Pending")}}
+<form class="action-form" method="POST" action="/appointments/{{this.id}}/approve">
+<label class="hint">Confirmed date & time<input type="datetime-local" name="appointmentDate" value="{{this.appointmentDateLocal}}" required></label>
+<label class="hint">Assign veterinarian<select name="veterinarianId" required><option value="">Select veterinarian</option>{{#each ../veterinarians}}<option value="{{this.id}}">{{this.fullName}}</option>{{/each}}</select></label>
+<textarea name="adminNote" rows="2" placeholder="Optional note for client"></textarea>
+<button class="btn approve" type="submit">Approve & Confirm</button>
+</form>
+{{else}}
+<span class="hint">Schedule: {{this.appointmentDateLabel}}<br>Vet: {{this.veterinarianName}}</span>
+{{/if}}
+</td>
+<td>
+{{#if (eq this.status "Pending")}}
+<form method="POST" action="/appointments/{{this.id}}/reject" class="action-form"><textarea name="adminNote" rows="2" placeholder="Reason for rejection"></textarea><button class="btn reject" type="submit">Reject Request</button></form>
+{{/if}}
+{{#if (eq this.status "Approved")}}
+<form method="POST" action="/appointments/{{this.id}}/status" class="action-form"><input type="hidden" name="status" value="Completed"><button class="btn complete" type="submit">Mark Completed</button></form>
+<form method="POST" action="/appointments/{{this.id}}/status" class="action-form" style="margin-top:6px"><input type="hidden" name="status" value="Cancelled"><button class="btn cancel" type="submit">Cancel Schedule</button></form>
+{{/if}}
+</td>
+</tr>
+{{else}}<tr><td colspan="6">No appointment requests have been submitted yet.</td></tr>{{/each}}
+</tbody></table></div></section>
+</main>

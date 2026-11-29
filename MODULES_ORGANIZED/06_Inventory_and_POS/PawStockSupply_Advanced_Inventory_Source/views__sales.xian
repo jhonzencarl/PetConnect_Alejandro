@@ -1,0 +1,154 @@
+{{> head}}
+<body>
+  {{> navigation}}
+  <main class="page">
+    <div class="page-heading">
+      <div><p class="eyebrow">POINT OF SALE</p><h1>Sales</h1><p class="muted">Choose products and add them to the order.</p></div>
+      <a class="button button-secondary" href="#daily-stock">Daily stock report</a>
+    </div>
+    {{#unless warning_msg}}
+    {{#if stockAlerts.length}}
+    <div class="stock-alert" role="alert">
+      <strong>Restock alert</strong><span>Products at or below their reorder level:</span>
+      <ul>{{#each stockAlerts}}
+        <li><strong>{{name}}</strong> · {{sku}} · {{#if isOutOfStock}}Out of stock{{else}}{{stock}} left · reorder at {{reorderLevel}}{{/if}}</li>
+      {{/each}}</ul>
+      <a class="small-link" href="/products">Manage inventory →</a>
+    </div>
+    {{/if}}
+    {{/unless}}
+    <div class="sales-layout">
+      <section class="panel product-catalog">
+        <div class="panel-heading catalog-heading">
+          <div><h2>All active inventory <span class="count-badge">{{products.length}}</span></h2><p class="muted">Every active product is listed here, including out-of-stock items.</p></div>
+          {{#if products.length}}<label class="product-search">Search products<input id="product-search" type="search" placeholder="Name, SKU, or category" autocomplete="off"></label>{{/if}}
+        </div>
+        {{#if products.length}}
+        <div class="category-filters" id="category-filters" role="group" aria-label="Filter products by category">
+          <button class="category-filter is-active" type="button" data-category="all">All products</button>
+        </div>
+        <div class="table-wrap">
+        <table class="inventory-table pos-inventory-table">
+          <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th class="align-right">Price</th><th class="align-right">Stock</th><th>Action</th></tr></thead>
+          <tbody id="product-grid">
+          {{#each products}}
+          <tr class="pos-product-row"
+            data-product-id="{{id}}"
+            data-product-name="{{name}}"
+            data-product-sku="{{sku}}"
+            data-product-category="{{category}}"
+            data-product-price="{{unitPrice}}"
+            data-product-stock="{{stock}}">
+            <td class="strong">{{name}}</td>
+            <td>{{sku}}</td>
+            <td>{{category}}</td>
+            <td class="align-right">₱{{priceFormatted}}</td>
+            <td class="align-right"><span class="product-stock">{{stock}} in stock</span></td>
+            <td><button class="button button-primary product-add" type="button" aria-label="Add {{name}} to order">＋ Add</button></td>
+          </tr>
+          {{/each}}
+          </tbody>
+        </table>
+        </div>
+        <p class="catalog-no-results" id="catalog-no-results" hidden>No products match your search.</p>
+        {{else}}
+        <div class="empty-state"><span class="empty-icon">＋</span><p>No products available to sell</p><span>Add active products with stock before creating a sale.</span><a class="button button-primary" href="/products">Go to inventory</a></div>
+        {{/if}}
+      </section>
+
+      {{#if products.length}}
+      <aside class="panel checkout-panel">
+        <div class="panel-heading cart-heading"><div><h2>Your order</h2><p class="muted">Review items before checkout.</p></div><span class="count-badge" id="cart-count">0 items</span></div>
+        <form id="sale-form" action="/sales" method="POST">
+          <div class="cart-items" id="cart-items" aria-live="polite">
+            <div class="cart-empty"><span class="cart-empty-icon">🛒</span><p>Your cart is empty</p><span>Add a product to get started.</span></div>
+          </div>
+          <p class="cart-message" id="cart-message" role="status" aria-live="polite"></p>
+          <div class="cart-summary">
+            <label>Payment method<select name="paymentMethod" required><option value="cash">Cash</option><option value="card">Card</option><option value="e-wallet">E-wallet</option><option value="bank transfer">Bank transfer</option></select></label>
+            <div class="cart-total"><span>Total</span><strong id="sale-total">₱0.00</strong></div>
+            <button class="button button-primary checkout-button" id="complete-sale" type="submit" disabled>Complete sale</button>
+          </div>
+          <template id="cart-item-template">
+            <div class="cart-item">
+              <div class="cart-item-product">
+                <span class="cart-item-image-wrap"><img class="cart-item-image" alt="" hidden><span class="cart-item-placeholder">🐾</span></span>
+                <span class="cart-item-details"><strong class="cart-item-name"></strong><small class="cart-item-price"></small></span>
+              </div>
+              <div class="cart-item-actions">
+                <div class="quantity-control"><button type="button" data-cart-change="-1" aria-label="Decrease quantity">−</button><span class="cart-item-quantity"></span><button type="button" data-cart-change="1" aria-label="Increase quantity">＋</button></div>
+                <strong class="cart-item-total"></strong>
+                <button class="cart-remove" type="button" aria-label="Remove item" title="Remove item">×</button>
+              </div>
+              <input class="cart-product-id" type="hidden">
+              <input class="cart-product-quantity" type="hidden">
+            </div>
+          </template>
+        </form>
+      </aside>
+      {{/if}}
+    </div>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Transaction history</h2><p class="muted">Completed and voided transactions; voided sales are excluded from sales totals.</p></div></div>
+      {{#if saleItems.length}}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Sale</th><th>Date</th><th>Cashier</th><th>Inventory item</th><th>SKU</th><th class="align-right">Quantity</th><th class="align-right">Unit price</th><th class="align-right">Line total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>{{#each saleItems}}
+          <tr>
+            <td class="strong">#{{saleId}}</td><td>{{dateFormatted}}</td><td>{{cashierName}}</td>
+            <td class="strong">{{productName}}</td><td>{{sku}}</td><td class="align-right">{{quantity}}</td>
+            <td class="align-right">₱{{unitPriceFormatted}}</td><td class="align-right strong">₱{{lineTotalFormatted}}</td>
+            <td><span class="payment-pill">{{paymentMethod}}</span></td>
+            <td><span class="sale-status {{#if isVoided}}sale-status-voided{{else}}sale-status-completed{{/if}}">{{status}}</span>{{#if voidDetails}}<small class="sale-void-details">{{voidDetails}}</small>{{/if}}</td>
+            <td>{{#if isFirstItem}}<div class="sale-action-controls"><a class="button button-secondary button-small" href="/sales/{{saleId}}/receipt">Receipt</a>{{#if canVoid}}<form class="sale-action-form" action="/sales/{{saleId}}/void" method="POST" onsubmit="return confirm('Void sale #{{saleId}}? The sold quantities will be restored to inventory.')"><button class="button button-danger button-small" type="submit">Void sale</button></form>{{/if}}</div>{{/if}}</td>
+          </tr>
+        {{/each}}</tbody>
+      </table></div>
+      {{else}}
+      <div class="empty-state"><span class="empty-icon">◷</span><p>No sales history yet</p><span>Items from completed sales will appear here.</span></div>
+      {{/if}}
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Void history <span class="count-badge">{{voidHistory.length}}</span></h2><p class="muted">Audit details for every voided transaction.</p></div></div>
+      {{#if voidHistory.length}}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Sale</th><th>Sale date</th><th>Cashier</th><th>Voided at</th><th>Voided by</th><th>Items</th><th>Payment</th><th class="align-right">Total</th><th>Receipt</th></tr></thead>
+        <tbody>{{#each voidHistory}}
+          <tr>
+            <td class="strong">#{{saleId}}</td><td>{{dateFormatted}}</td><td>{{cashierName}}</td>
+            <td>{{voidedAtFormatted}}</td><td>{{voidedByName}}</td>
+            <td><details><summary>{{items.length}} item(s)</summary><ul class="sale-detail-list">{{#each items}}<li>{{quantity}} × {{productName}} · {{sku}} <span>₱{{lineTotalFormatted}}</span></li>{{/each}}</ul></details></td>
+            <td><span class="payment-pill">{{paymentMethod}}</span></td>
+            <td class="align-right strong">₱{{totalFormatted}}</td>
+            <td><a class="button button-secondary button-small" href="/sales/{{saleId}}/receipt">Receipt</a></td>
+          </tr>
+        {{/each}}</tbody>
+      </table></div>
+      {{else}}
+      <div class="empty-state"><span class="empty-icon">◷</span><p>No voided transactions yet</p><span>Voided sales will be listed here with their audit details.</span></div>
+      {{/if}}
+    </section>
+
+    <section class="panel" id="daily-stock">
+      <div class="panel-heading"><div><h2>Daily stock movement</h2><p class="muted">{{stockDateFormatted}} · Opening stock follows recorded movements; stock tracking starts with the opening baseline.</p></div></div>
+      {{#if dailyStock.length}}
+      <div class="table-wrap"><table class="daily-stock-table">
+        <thead><tr><th>Product</th><th>SKU</th><th class="align-right">Opening</th><th class="align-right">Stock in</th><th class="align-right">Sold</th><th class="align-right">Void returns</th><th class="align-right">Adjustments</th><th class="align-right">Closing</th></tr></thead>
+        <tbody>{{#each dailyStock}}
+          <tr>
+            <td class="strong">{{name}}</td><td>{{sku}}</td><td class="align-right">{{openingStock}}</td>
+            <td class="align-right">{{stockIn}}</td><td class="align-right">{{sold}}</td>
+            <td class="align-right">{{voidReturns}}</td><td class="align-right">{{adjustmentsFormatted}}</td>
+            <td class="align-right strong">{{closingStock}}</td>
+          </tr>
+        {{/each}}</tbody>
+      </table></div>
+      {{else}}
+      <div class="empty-state"><span class="empty-icon">▦</span><p>No active inventory</p><span>Add inventory to see daily stock movement.</span></div>
+      {{/if}}
+    </section>
+  </main>
+  <script src="/sales.js" defer></script>
+{{> footer}}

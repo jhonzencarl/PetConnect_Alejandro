@@ -1,0 +1,39 @@
+{{> head}}
+<body class="receipt-body">
+  {{> navigation}}
+  <main class="receipt-page">
+    <div class="receipt-actions">
+      <a class="button button-secondary" href="/sales">Back to POS</a>
+      <button class="button button-primary" type="button" onclick="window.print()">Print receipt</button>
+    </div>
+    <article class="receipt">
+      {{#if sale.isVoided}}<p class="receipt-voided">VOIDED</p>{{/if}}
+      <header class="receipt-header">
+        <h1>PawStock Supply</h1>
+        <p>Point of sale receipt</p>
+      </header>
+      <dl class="receipt-meta">
+        <div><dt>Sale</dt><dd>#{{sale.id}}</dd></div>
+        <div><dt>Date</dt><dd>{{sale.dateFormatted}}</dd></div>
+        <div><dt>Cashier</dt><dd>{{sale.cashierName}}</dd></div>
+      </dl>
+      <div class="table-wrap">
+        <table class="receipt-table">
+          <thead><tr><th>Item</th><th class="align-right">Qty</th><th class="align-right">Price</th><th class="align-right">Total</th></tr></thead>
+          <tbody>{{#each sale.items}}
+            <tr>
+              <td><strong>{{productName}}</strong><small>{{sku}}</small></td>
+              <td class="align-right">{{quantity}}</td>
+              <td class="align-right">₱{{unitPriceFormatted}}</td>
+              <td class="align-right">₱{{lineTotalFormatted}}</td>
+            </tr>
+          {{/each}}</tbody>
+          <tfoot><tr><th colspan="3">Total</th><td class="align-right strong">₱{{sale.totalFormatted}}</td></tr></tfoot>
+        </table>
+      </div>
+      <p class="receipt-payment">Payment method: <strong>{{sale.paymentMethod}}</strong></p>
+      <p class="receipt-thanks">Thank you for shopping with us!</p>
+    </article>
+  </main>
+  <script>window.addEventListener("load", () => window.print());</script>
+{{> footer}}

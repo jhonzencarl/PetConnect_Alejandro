@@ -1,0 +1,458 @@
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #f3f6fa;
+    color: #263445;
+    font-family: Arial, sans-serif;
+}
+
+.admin-shell {
+    margin-left: 230px;
+    padding: 26px 30px;
+    min-height: 100vh;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 14px 20px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 12px #1b36500a;
+}
+
+.topbar h1 {
+    font-size: 20px;
+    margin: 0;
+}
+
+.user-chip {
+    font-size: 13px;
+    color: #657487;
+}
+
+.welcome {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0;
+}
+
+.welcome h2 {
+    font-size: 21px;
+    margin: 0 0 6px;
+}
+
+.welcome p {
+    font-size: 12px;
+    color: #8390a0;
+    margin: 0;
+}
+
+.date-chip {
+    font-size: 12px;
+    color: #64748b;
+    background: #fff;
+    padding: 10px 13px;
+    border: 1px solid #e4e9ef;
+    border-radius: 8px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    background: #fff;
+    padding: 17px;
+    border: 1px solid #e8edf2;
+    border-radius: 11px;
+    min-height: 95px;
+}
+
+.stat small {
+    color: #718096;
+    font-size: 12px;
+}
+
+.stat h3 {
+    font-size: 25px;
+    margin: 10px 0 4px;
+    color: #1e3349;
+}
+
+.stat em {
+    font-style: normal;
+    color: #2e9b78;
+    font-size: 11px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid #e8edf2;
+    border-radius: 12px;
+    padding: 17px;
+    min-width: 0;
+}
+
+.panel h3 {
+    font-size: 14px;
+    margin: 0 0 15px;
+    color: #34475a;
+}
+
+.chart {
+    height: 235px;
+    position: relative;
+}
+
+.chart.small {
+    height: 205px;
+}
+
+.bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 520px;
+}
+
+.table td,
+.table th {
+    padding: 10px 7px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.table th {
+    color: #7a8796;
+    font-weight: 600;
+}
+
+.pill {
+    display: inline-block;
+    background: #edf7f3;
+    color: #268263;
+    border-radius: 20px;
+    padding: 4px 8px;
+    font-size: 10px;
+}
+
+.view-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: #286db5;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.view-link:hover {
+    text-decoration: underline;
+}
+
+@media(max-width:1050px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .grid,
+    .bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:700px) {
+    .admin-shell {
+        margin-left: 0;
+        padding: 14px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .welcome {
+        align-items: flex-start;
+        gap: 10px;
+        flex-direction: column;
+    }
+}
+</style>
+
+{{> sidebar activePage="dashboard"}}
+
+<main class="admin-shell">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+        <h1>Dashboard</h1>
+
+        <div class="user-chip">
+            👤 {{user.fullName}} · Administrator
+        </div>
+    </header>
+
+    <!-- WELCOME -->
+    <section class="welcome">
+        <div>
+            <h2>Welcome back to PetCare! 🐾</h2>
+            <p>Veterinary clinic overview and performance</p>
+        </div>
+
+        <div class="date-chip">
+            📅 {{dateLabel}}
+        </div>
+    </section>
+
+    <!-- STATISTICS -->
+    <section class="stats">
+
+        <div class="stat">
+            <small>Total Patients</small>
+            <h3>{{totalPatients}}</h3>
+            <em>Registered pets</em>
+        </div>
+
+        <div class="stat">
+            <small>New Appointments</small>
+            <h3>{{totalAppointments}}</h3>
+            <em>All booking requests</em>
+        </div>
+
+        <div class="stat">
+            <small>Surgical / Treatments</small>
+            <h3>{{totalTreatments}}</h3>
+            <em>Recorded treatments</em>
+        </div>
+
+        <div class="stat">
+            <small>Overall Clients</small>
+            <h3>{{totalClients}}</h3>
+            <em>Registered accounts</em>
+        </div>
+
+    </section>
+
+    <!-- CHARTS -->
+    <section class="grid">
+
+        <div class="panel">
+            <h3>Patient & Appointment Statistics</h3>
+
+            <div class="chart">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Patient by Type</h3>
+
+            <div class="chart small">
+                <canvas id="speciesChart"></canvas>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- OVERVIEW AND APPOINTMENTS -->
+    <section class="bottom-grid">
+
+        <!-- CLINIC OVERVIEW -->
+        <div class="panel">
+
+            <h3>Clinic Overview</h3>
+
+            <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #edf0f4">
+                <span>Consultations</span>
+                <b>{{totalConsultations}}</b>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #edf0f4">
+                <span>Vaccinations</span>
+                <b>{{totalVaccinations}}</b>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;padding:13px 0">
+                <span>Active system</span>
+                <span class="pill">Operational</span>
+            </div>
+
+            <a class="view-link" href="/reports">
+                View reports →
+            </a>
+
+        </div>
+
+        <!-- RECENT APPOINTMENTS -->
+        <div class="panel">
+
+            <h3>Client Appointment Requests</h3>
+
+            <div class="table-wrapper">
+
+                <table class="table">
+
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Pet</th>
+                            <th>Service</th>
+                            <th>Appointment Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {{#each recentAppointments}}
+
+                        <tr>
+                            <td>{{this.clientName}}</td>
+
+                            <td>{{this.petName}}</td>
+
+                            <td>{{this.serviceType}}</td>
+
+                            <td>{{this.appointmentDate}}</td>
+
+                            <td>
+                                <span class="pill">
+                                    {{this.status}}
+                                </span>
+                            </td>
+                        </tr>
+
+                        {{else}}
+
+                        <tr>
+                            <td colspan="5">
+                                No appointment requests yet.
+                            </td>
+                        </tr>
+
+                        {{/each}}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+           <a class="view-link" href="/appointments">Manage appointment requests & scheduling →</a>
+        </div>
+
+    </section>
+
+</main>
+
+<!-- CHART.JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const monthly = {{{monthlyJson}}};
+const species = {{{speciesJson}}};
+
+if (window.Chart) {
+
+    new Chart(
+        document.getElementById('monthlyChart'),
+        {
+            type: 'line',
+
+            data: {
+                labels: monthly.map(x => x.month),
+
+                datasets: [{
+                    label: 'Appointments',
+
+                    data: monthly.map(x => Number(x.count)),
+
+                    borderColor: '#397dbb',
+
+                    backgroundColor: 'rgba(57,125,187,.10)',
+
+                    fill: true,
+
+                    tension: .35
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        }
+    );
+
+    new Chart(
+        document.getElementById('speciesChart'),
+        {
+            type: 'doughnut',
+
+            data: {
+                labels: species.map(x => x.species || 'Other'),
+
+                datasets: [{
+                    data: species.map(x => Number(x.count)),
+
+                    backgroundColor: [
+                        '#43a9c8',
+                        '#f1a35c',
+                        '#386fbd',
+                        '#7b8794',
+                        '#8bc7b7'
+                    ]
+                }]
+            },
+
+            options: {
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        }
+    );
+
+}
+</script>

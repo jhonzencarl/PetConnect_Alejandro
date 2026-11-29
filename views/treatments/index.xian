@@ -1,0 +1,341 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetTrack | Treatment Tracking</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263746;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #176ba7;
+            font-size: 27px;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2785c5;
+            color: white;
+            text-decoration: none;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #176ba7;
+        }
+
+        .btn-secondary {
+            background: #718096;
+        }
+
+        .btn-secondary:hover {
+            background: #526477;
+        }
+
+        .consultation-info {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.05);
+        }
+
+        .consultation-info h3 {
+            color: #176ba7;
+            margin: 0 0 12px;
+            font-size: 17px;
+        }
+
+        .consultation-info p {
+            margin: 6px 0;
+            font-size: 14px;
+            color: #526477;
+        }
+
+        .table-container {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #edf6fc;
+            color: #176ba7;
+            padding: 14px;
+            text-align: left;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid #e8eef3;
+            font-size: 13px;
+            color: #526477;
+            vertical-align: top;
+        }
+
+        tbody tr:hover td {
+            background: #f8fbfe;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            background: #fff3cd;
+            color: #856404;
+            white-space: nowrap;
+        }
+
+        .status.ongoing {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #718096;
+        }
+
+        .status-form {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .status-form select {
+            padding: 8px;
+            border: 1px solid #d5e1eb;
+            border-radius: 6px;
+            font-size: 12px;
+            background: white;
+        }
+
+        .status-form button {
+            padding: 8px 10px;
+            font-size: 11px;
+        }
+
+        .back-button {
+            margin-top: 22px;
+        }
+
+        @media(max-width: 800px) {
+            .main {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .consultation-info,
+            .table-container {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="treatments"}}
+
+    <main class="main">
+
+        <div class="page-header">
+            <div>
+                <h1>Treatment Tracking</h1>
+                <p class="subtitle">
+                    Monitor treatments given during this consultation.
+                </p>
+            </div>
+
+            <a
+                href="/consultations/{{consultation.id}}/treatments/create"
+                class="btn"
+            >
+                + Add Treatment
+            </a>
+        </div>
+
+        <div class="consultation-info">
+            <h3>Consultation Information</h3>
+
+            <p>
+                <strong>Consultation ID:</strong>
+                {{consultation.id}}
+            </p>
+
+            <p>
+                <strong>Consultation Date:</strong>
+                {{consultation.consultationDate}}
+            </p>
+
+            <p>
+                <strong>Chief Complaint:</strong>
+                {{consultation.chiefComplaint}}
+            </p>
+
+            <p>
+                <strong>Veterinarian:</strong>
+                {{consultation.veterinarianName}}
+            </p>
+        </div>
+
+        <div class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Treatment Date</th>
+                        <th>Treatment Name</th>
+                        <th>Description</th>
+                        <th>Veterinarian</th>
+                        <th>Remarks</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {{#each treatments}}
+
+                        <tr>
+                            <td>{{this.treatmentDate}}</td>
+                            <td>{{this.treatmentName}}</td>
+                            <td>{{this.description}}</td>
+                            <td>{{this.veterinarianName}}</td>
+                            <td>{{this.remarks}}</td>
+
+                            <td>
+                                {{#if (eq this.status "Completed")}}
+                                    <span class="status completed">
+                                        Completed
+                                    </span>
+                                {{else if (eq this.status "Ongoing")}}
+                                    <span class="status ongoing">
+                                        Ongoing
+                                    </span>
+                                {{else}}
+                                    <span class="status">
+                                        Pending
+                                    </span>
+                                {{/if}}
+                            </td>
+
+                            <td>
+                                <form
+                                    action="/consultations/{{../consultation.id}}/treatments/{{this.id}}/status"
+                                    method="POST"
+                                    class="status-form"
+                                >
+                                    <select name="status" required>
+                                        <option value="Pending" {{#if (eq this.status "Pending")}}selected{{/if}}>
+                                            Pending
+                                        </option>
+
+                                        <option value="Ongoing" {{#if (eq this.status "Ongoing")}}selected{{/if}}>
+                                            Ongoing
+                                        </option>
+
+                                        <option value="Completed" {{#if (eq this.status "Completed")}}selected{{/if}}>
+                                            Completed
+                                        </option>
+                                    </select>
+
+                                    <button type="submit" class="btn">
+                                        Update
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+
+                    {{else}}
+
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No treatment records found for this consultation.
+                            </td>
+                        </tr>
+
+                    {{/each}}
+
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="back-button">
+            <a
+                href="/treatments"
+                class="btn btn-secondary"
+            >
+                ← Back to Treatment Tracking
+            </a>
+        </div>
+
+    </main>
+
+</body>
+</html>

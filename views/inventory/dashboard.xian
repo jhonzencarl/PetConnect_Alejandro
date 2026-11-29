@@ -1,0 +1,23 @@
+{{> head}}
+{{> pawstock-head}}
+<body>
+  {{> sidebar}}
+  <div class="paw-content">
+    {{#if success_msg}}<div class="flash flash-success" role="status">{{success_msg}}</div>{{/if}}
+    {{#if error_msg}}<div class="flash flash-error" role="alert">{{error_msg}}</div>{{/if}}
+    <main class="page">
+      <div class="page-heading"><div><p class="eyebrow">PET SUPPLIES MANAGEMENT</p><h1>Inventory Overview</h1><p class="muted">Welcome, {{userName}}. Monitor stock and sales from PetCare.</p></div><a class="button button-primary" href="/sales">＋ Record a sale</a></div>
+      <section class="stat-grid">
+        <article class="stat-card"><span class="stat-icon">₱</span><p class="stat-label">Today’s revenue</p><p class="stat-value">₱{{todayRevenue}}</p><p class="muted">From today’s sales</p></article>
+        <article class="stat-card"><span class="stat-icon">▤</span><p class="stat-label">Today’s orders</p><p class="stat-value">{{todaySales}}</p><p class="muted">Completed transactions</p></article>
+        <article class="stat-card"><span class="stat-icon">🐾</span><p class="stat-label">Pet products</p><p class="stat-value">{{productCount}}</p><p class="muted">{{totalUnits}} units on hand</p></article>
+        <article class="stat-card"><span class="stat-icon">!</span><p class="stat-label">Need restocking</p><p class="stat-value">{{lowStockCount}}</p><a class="small-link" href="/products">Review low stock →</a></article>
+      </section>
+      <section class="dashboard-analytics-grid">
+        <article class="panel"><div class="panel-heading"><div><h2>Sales activity</h2><p class="muted">Daily revenue over the last 7 days</p></div></div><div class="weekly-chart">{{#each weeklySales}}<div class="chart-day"><span class="chart-revenue">₱{{revenueFormatted}}</span><div class="chart-bar-track"><progress class="chart-bar" max="100" value="{{height}}"></progress></div><span class="chart-day-label">{{label}}</span></div>{{/each}}</div></article>
+        <article class="panel"><div class="panel-heading"><div><h2>Pet product mix</h2><p class="muted">Active inventory by category</p></div></div>{{#each categoryStats}}<div class="category-stat-list"><div class="category-stat"><div class="category-stat-heading"><strong>{{name}}</strong><span>{{productCount}} product(s)</span></div><progress class="category-stat-track" max="100" value="{{share}}"></progress><small>{{stock}} unit(s) in stock</small></div></div>{{else}}<div class="empty-state">No product categories yet.</div>{{/each}}</article>
+      </section>
+      <section class="panel"><div class="panel-heading"><div><h2>Recent sales</h2><p class="muted">Latest completed transactions</p></div><a class="small-link" href="/sales">All sales →</a></div>{{#if recentSales.length}}<div class="table-wrap"><table><thead><tr><th>Sale</th><th>Cashier</th><th>Date</th><th class="align-right">Total</th></tr></thead><tbody>{{#each recentSales}}<tr><td class="strong">#{{id}}</td><td>{{cashier.name}}</td><td>{{dateFormatted}}</td><td class="align-right strong">₱{{totalFormatted}}</td></tr>{{/each}}</tbody></table></div>{{else}}<div class="empty-state">No sales yet.</div>{{/if}}</section>
+    </main>
+  </div>
+{{> footer}}

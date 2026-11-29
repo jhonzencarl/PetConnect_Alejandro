@@ -1,0 +1,385 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetTrack | Owner Management</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #26364a;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .page-header h1 {
+            color: #176ba7;
+            margin: 0 0 8px;
+            font-size: 27px;
+        }
+
+        .page-header p {
+            color: #718096;
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2785c5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #176ba7;
+        }
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .success {
+            background: #d9f5e5;
+            color: #176b3a;
+        }
+
+        .error {
+            background: #ffe1e1;
+            color: #a82020;
+        }
+
+        .search-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(40,100,150,0.05);
+            margin-bottom: 22px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #d6e2ec;
+            border-radius: 7px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search-form input:focus {
+            border-color: #2785c5;
+            box-shadow: 0 0 0 2px rgba(39,133,197,0.1);
+        }
+
+        .btn-search {
+            background: #2785c5;
+            color: white;
+        }
+
+        .btn-search:hover {
+            background: #176ba7;
+        }
+
+        .btn-reset {
+            background: #e9f1f7;
+            color: #526579;
+        }
+
+        .btn-reset:hover {
+            background: #dce9f2;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(40,100,150,0.05);
+            overflow-x: auto;
+        }
+
+        .table-card h2 {
+            color: #176ba7;
+            font-size: 19px;
+            margin: 0 0 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #eaf4fb;
+            color: #176ba7;
+            text-align: left;
+            padding: 14px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 15px 14px;
+            border-bottom: 1px solid #edf1f5;
+            color: #475569;
+            font-size: 13px;
+        }
+
+        tbody tr:hover {
+            background: #f8fbfe;
+        }
+
+        .owner-name {
+            color: #176ba7;
+            font-weight: bold;
+        }
+
+        .pet-count {
+            display: inline-block;
+            background: #e2f1fc;
+            color: #176ba7;
+            padding: 6px 11px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .action-link {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 4px;
+            white-space: nowrap;
+        }
+
+        .view-link {
+            background: #e2f1fc;
+            color: #176ba7;
+        }
+
+        .view-link:hover {
+            background: #cce6f8;
+        }
+
+        .edit-link {
+            background: #fff2d9;
+            color: #a56a00;
+        }
+
+        .edit-link:hover {
+            background: #ffe8bd;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #8795a5;
+        }
+
+        @media(max-width: 768px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+
+            .search-form .btn {
+                width: 100%;
+            }
+
+            .table-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="owners"}}
+
+    <main class="main">
+
+        <div class="page-header">
+
+            <div>
+                <h1>Owner Management</h1>
+                <p>Manage pet owners and their registered animals.</p>
+            </div>
+
+            <a href="/owners/create" class="btn btn-primary">
+                + Register New Owner
+            </a>
+
+        </div>
+
+        {{#if success_msg}}
+            <div class="alert success">
+                {{success_msg}}
+            </div>
+        {{/if}}
+
+        {{#if error_msg}}
+            <div class="alert error">
+                {{error_msg}}
+            </div>
+        {{/if}}
+
+        <div class="search-card">
+
+            <form action="/owners" method="GET" class="search-form">
+
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search owner name, contact number or email..."
+                    value="{{search}}"
+                >
+
+                <button type="submit" class="btn btn-search">
+                    Search
+                </button>
+
+                <a href="/owners" class="btn btn-reset">
+                    Reset
+                </a>
+
+            </form>
+
+        </div>
+
+        <div class="table-card">
+
+            <h2>Registered Pet Owners</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Owner ID</th>
+                        <th>Owner Name</th>
+                        <th>Contact Number</th>
+                        <th>Email</th>
+                        <th>Registered Pets</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {{#each owners}}
+
+                        <tr>
+
+                            <td>#{{this.id}}</td>
+
+                            <td class="owner-name">
+                                {{this.ownerName}}
+                            </td>
+
+                            <td>
+                                {{this.contactNumber}}
+                            </td>
+
+                            <td>
+                                {{#if this.email}}
+                                    {{this.email}}
+                                {{else}}
+                                    Not provided
+                                {{/if}}
+                            </td>
+
+                            <td>
+                                <span class="pet-count">
+                                    {{this.patients.length}} Pet(s)
+                                </span>
+                            </td>
+
+                            <td>
+
+                                <a
+                                    href="/owners/{{this.id}}"
+                                    class="action-link view-link"
+                                >
+                                    View
+                                </a>
+
+                                <a
+                                    href="/owners/{{this.id}}/edit"
+                                    class="action-link edit-link"
+                                >
+                                    Edit
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {{else}}
+
+                        <tr>
+                            <td colspan="6" class="empty">
+                                No registered owners found.
+                            </td>
+                        </tr>
+
+                    {{/each}}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

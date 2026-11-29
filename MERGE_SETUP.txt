@@ -1,0 +1,19 @@
+PETCARE + PAWSTOCK INTEGRATED PROJECT
+
+PetCare remains the primary application. PawStock inventory and POS are added as admin-only modules.
+
+Run setup:
+1. Open this project folder in VS Code.
+2. Run: npm install
+3. Configure your existing PetCare .env (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD, SESSION_SECRET).
+4. Run: npm run xian
+5. Sign in using an existing PetCare admin account.
+6. Open /products for Inventory and /sales for Point of Sale.
+
+Integration notes:
+- PetCare authentication, sessions, User model, and Sequelize connection are reused.
+- PawStock tables are Product, Sale, and SaleItem (mapped to products, sales, sale_items).
+- Product images are stored under public/uploads.
+- Inventory and POS routes are restricted to PetCare admins.
+- Existing PetCare pages, appointment workflow, and medical records were retained.
+- First startup uses the existing sequelize.sync({ alter: true }) to create/update model tables. Back up your database before running against production data.

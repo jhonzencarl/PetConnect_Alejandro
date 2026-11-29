@@ -1,0 +1,438 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | VetTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263849;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            color: #176ba7;
+        }
+
+        .header p {
+            margin: 0;
+            color: #718096;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #176ba7;
+            color: white;
+        }
+
+        .btn-light {
+            background: white;
+            color: #176ba7;
+            border: 1px solid #c9dfef;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+            border-left: 5px solid #176ba7;
+        }
+
+        .summary-card h3 {
+            font-size: 13px;
+            color: #718096;
+            margin: 0 0 12px;
+        }
+
+        .summary-card .number {
+            font-size: 30px;
+            font-weight: bold;
+            color: #176ba7;
+        }
+
+        .summary-card.due {
+            border-left-color: #e5a000;
+        }
+
+        .summary-card.due .number {
+            color: #d18b00;
+        }
+
+        .summary-card.overdue {
+            border-left-color: #dc3545;
+        }
+
+        .summary-card.overdue .number {
+            color: #dc3545;
+        }
+
+        .summary-card.completed {
+            border-left-color: #239b68;
+        }
+
+        .summary-card.completed .number {
+            color: #239b68;
+        }
+
+        .section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-header h2 {
+            color: #176ba7;
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .section-header span {
+            font-size: 12px;
+            color: #718096;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #e6f2fa;
+            color: #176ba7;
+            text-align: left;
+            padding: 13px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 13px;
+        }
+
+        tr:hover td {
+            background: #f8fbfe;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .badge-upcoming {
+            background: #dceeff;
+            color: #176ba7;
+        }
+
+        .badge-due {
+            background: #fff0c2;
+            color: #956500;
+        }
+
+        .badge-overdue {
+            background: #ffe0e0;
+            color: #c62828;
+        }
+
+        .badge-completed {
+            background: #d9f5e7;
+            color: #18794e;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #8795a5;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1100px) {
+            .summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .main {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{{> sidebar activePage="vaccinations"}}
+
+<main class="main">
+
+    <div class="header">
+        <div>
+            <h1>Vaccination Schedule</h1>
+            <p>Monitor upcoming, due, overdue, and completed vaccinations.</p>
+        </div>
+
+        <div class="actions">
+            <a href="/vaccinations" class="btn btn-light">Back to Vaccinations</a>
+            <a href="/vaccinations/create" class="btn btn-primary">+ Add Vaccination</a>
+        </div>
+    </div>
+
+    <div class="summary">
+
+        <div class="summary-card">
+            <h3>Upcoming Vaccinations</h3>
+            <div class="number">{{totalUpcoming}}</div>
+        </div>
+
+        <div class="summary-card due">
+            <h3>Due Today</h3>
+            <div class="number">{{totalDueToday}}</div>
+        </div>
+
+        <div class="summary-card overdue">
+            <h3>Overdue Vaccinations</h3>
+            <div class="number">{{totalOverdue}}</div>
+        </div>
+
+        <div class="summary-card completed">
+            <h3>Completed Vaccinations</h3>
+            <div class="number">{{totalCompleted}}</div>
+        </div>
+
+    </div>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Upcoming Vaccinations</h2>
+            <span>Scheduled after {{today}}</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Species</th>
+                        <th>Vaccine</th>
+                        <th>Last Vaccination</th>
+                        <th>Next Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each upcoming}}
+                    <tr>
+                        <td>{{this.Patient.patientName}}</td>
+                        <td>{{this.Patient.species}}</td>
+                        <td>{{this.vaccineName}}</td>
+                        <td>{{this.vaccinationDate}}</td>
+                        <td>{{this.nextDueDate}}</td>
+                        <td><span class="badge badge-upcoming">Upcoming</span></td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="6" class="empty">No upcoming vaccinations.</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Vaccinations Due Today</h2>
+            <span>{{today}}</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Species</th>
+                        <th>Vaccine</th>
+                        <th>Last Vaccination</th>
+                        <th>Next Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each dueToday}}
+                    <tr>
+                        <td>{{this.Patient.patientName}}</td>
+                        <td>{{this.Patient.species}}</td>
+                        <td>{{this.vaccineName}}</td>
+                        <td>{{this.vaccinationDate}}</td>
+                        <td>{{this.nextDueDate}}</td>
+                        <td><span class="badge badge-due">Due Today</span></td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="6" class="empty">No vaccinations due today.</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Overdue Vaccinations</h2>
+            <span>Past due date</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Species</th>
+                        <th>Vaccine</th>
+                        <th>Last Vaccination</th>
+                        <th>Next Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each overdue}}
+                    <tr>
+                        <td>{{this.Patient.patientName}}</td>
+                        <td>{{this.Patient.species}}</td>
+                        <td>{{this.vaccineName}}</td>
+                        <td>{{this.vaccinationDate}}</td>
+                        <td>{{this.nextDueDate}}</td>
+                        <td><span class="badge badge-overdue">Overdue</span></td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="6" class="empty">No overdue vaccinations.</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-header">
+            <h2>Completed Vaccinations</h2>
+            <span>Records marked as completed</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient</th>
+                        <th>Species</th>
+                        <th>Vaccine</th>
+                        <th>Vaccination Date</th>
+                        <th>Next Due Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each completed}}
+                    <tr>
+                        <td>{{this.Patient.patientName}}</td>
+                        <td>{{this.Patient.species}}</td>
+                        <td>{{this.vaccineName}}</td>
+                        <td>{{this.vaccinationDate}}</td>
+                        <td>
+                            {{#if this.nextDueDate}}
+                                {{this.nextDueDate}}
+                            {{else}}
+                                Not set
+                            {{/if}}
+                        </td>
+                        <td><span class="badge badge-completed">Completed</span></td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td colspan="6" class="empty">No completed vaccinations.</td>
+                    </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>

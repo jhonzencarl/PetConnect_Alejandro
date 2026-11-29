@@ -1,0 +1,649 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetTrack | Vaccination Schedule</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263746;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 27px;
+            margin: 0 0 7px;
+            color: #176ba7;
+        }
+
+        .page-header p {
+            color: #718096;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .date-filter {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.06);
+        }
+
+        .date-filter label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .date-filter input {
+            padding: 10px 12px;
+            border: 1px solid #d8e5ef;
+            border-radius: 7px;
+            color: #263746;
+            font-size: 13px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn,
+        .add-btn {
+            display: inline-block;
+            border: none;
+            background: #2785c5;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .filter-btn:hover,
+        .add-btn:hover {
+            background: #176ba7;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.06);
+            border-left: 4px solid #176ba7;
+        }
+
+        .summary-card.completed {
+            border-left-color: #27ae60;
+        }
+
+        .summary-card.upcoming {
+            border-left-color: #e5a323;
+        }
+
+        .summary-card.overdue {
+            border-left-color: #e05252;
+        }
+
+        .summary-card h2 {
+            font-size: 28px;
+            margin: 0 0 7px;
+            color: #263746;
+        }
+
+        .summary-card p {
+            color: #718096;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        .section {
+            margin-bottom: 28px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .section-header h2 {
+            font-size: 18px;
+            margin: 0;
+            color: #263746;
+        }
+
+        .section-count {
+            background: #e5f2fc;
+            color: #176ba7;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .patient-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .patient-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.06);
+        }
+
+        .patient-card h3 {
+            font-size: 16px;
+            margin: 0 0 7px;
+            color: #176ba7;
+        }
+
+        .patient-card > p {
+            font-size: 13px;
+            color: #718096;
+            margin: 6px 0;
+        }
+
+        .patient-info {
+            border-top: 1px solid #e8eff5;
+            margin-top: 13px;
+            padding-top: 12px;
+        }
+
+        .patient-info p {
+            margin: 7px 0;
+            font-size: 13px;
+            color: #52677d;
+        }
+
+        .patient-info strong {
+            color: #334e68;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            color: #8496a5;
+            font-size: 13px;
+            grid-column: 1 / -1;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status.scheduled {
+            background: #e5f2fc;
+            color: #176ba7;
+        }
+
+        .status.completed {
+            background: #e4f7ec;
+            color: #21834b;
+        }
+
+        .status.upcoming {
+            background: #fff3d9;
+            color: #a66b00;
+        }
+
+        .status.overdue {
+            background: #fde8e8;
+            color: #c0392b;
+        }
+
+        .status-form {
+            border-top: 1px solid #e8eff5;
+            margin-top: 14px;
+            padding-top: 14px;
+        }
+
+        .status-form label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #334e68;
+            margin-bottom: 8px;
+        }
+
+        .status-form select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d5e1eb;
+            border-radius: 7px;
+            background: white;
+            color: #263746;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .status-form button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 7px;
+            background: #2785c5;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .status-form button:hover {
+            background: #176ba7;
+        }
+
+        @media(max-width: 1100px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media(max-width: 800px) {
+            .main {
+                padding: 20px;
+            }
+
+            .patient-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .summary-card {
+                padding: 15px;
+            }
+
+            .summary-card h2 {
+                font-size: 23px;
+            }
+
+            .date-filter {
+                align-items: stretch;
+            }
+
+            .date-filter input {
+                width: 100%;
+            }
+
+            .filter-actions {
+                width: 100%;
+            }
+
+            .filter-actions a,
+            .filter-actions button {
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="vaccinations"}}
+
+    <main class="main">
+
+        <div class="page-header">
+            <h1>Vaccination Schedule</h1>
+            <p>Monitor patients scheduled for vaccination and their next due dates.</p>
+        </div>
+
+        <!-- DATE FILTER -->
+        <form action="/vaccinations" method="GET" class="date-filter">
+
+            <div>
+                <label for="date">Select Schedule Date:</label>
+
+                <input
+                    type="date"
+                    id="date"
+                    name="date"
+                    value="{{selectedDate}}"
+                    required
+                >
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="filter-btn">
+                    View Schedule
+                </button>
+
+                <a href="/vaccinations" class="filter-btn">
+                    Today
+                </a>
+
+                <a href="/vaccinations/create" class="add-btn">
+                    + Add Vaccination
+                </a>
+            </div>
+
+        </form>
+
+        <!-- SUMMARY CARDS -->
+        <div class="summary-grid">
+
+            <div class="summary-card">
+                <h2>{{scheduledCount}}</h2>
+                <p>Scheduled for Selected Day</p>
+            </div>
+
+            <div class="summary-card completed">
+                <h2>{{completedCount}}</h2>
+                <p>Completed on Selected Day</p>
+            </div>
+
+            <div class="summary-card upcoming">
+                <h2>{{upcomingCount}}</h2>
+                <p>Upcoming Vaccinations</p>
+            </div>
+
+            <div class="summary-card overdue">
+                <h2>{{overdueCount}}</h2>
+                <p>Overdue Vaccinations</p>
+            </div>
+
+        </div>
+
+        <!-- SCHEDULED -->
+        <section class="section">
+
+            <div class="section-header">
+                <h2>Scheduled for Selected Day</h2>
+                <span class="section-count">{{scheduledCount}} Patients</span>
+            </div>
+
+            <div class="patient-grid">
+
+                {{#each scheduledToday}}
+                    <div class="patient-card">
+
+                        <h3>{{this.Patient.patientName}}</h3>
+                        <p>{{this.Patient.species}} · {{this.Patient.breed}}</p>
+
+                        <div class="patient-info">
+                            <p><strong>Vaccine:</strong> {{this.vaccineName}}</p>
+                            <p><strong>Due Date:</strong> {{this.nextDueDate}}</p>
+                            <p><strong>Veterinarian:</strong> {{this.veterinarianName}}</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="status scheduled">{{this.status}}</span>
+                            </p>
+                        </div>
+
+                        <form
+                            action="/vaccinations/{{this.id}}/status"
+                            method="POST"
+                            class="status-form"
+                        >
+                            <label for="status-scheduled-{{this.id}}">
+                                Change Vaccination Status
+                            </label>
+
+                            <select
+                                name="status"
+                                id="status-scheduled-{{this.id}}"
+                                required
+                            >
+                                <option value="" selected disabled>Select new status</option>
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Overdue">Overdue</option>
+                            </select>
+
+                            <button type="submit">Update Status</button>
+                        </form>
+
+                    </div>
+                {{else}}
+                    <div class="empty">
+                        No patients are scheduled for vaccination on this date.
+                    </div>
+                {{/each}}
+
+            </div>
+
+        </section>
+
+        <!-- COMPLETED -->
+        <section class="section">
+
+            <div class="section-header">
+                <h2>Completed Vaccinations</h2>
+                <span class="section-count">{{completedCount}} Completed</span>
+            </div>
+
+            <div class="patient-grid">
+
+                {{#each completed}}
+                    <div class="patient-card">
+
+                        <h3>{{this.Patient.patientName}}</h3>
+                        <p>{{this.Patient.species}} · {{this.Patient.breed}}</p>
+
+                        <div class="patient-info">
+                            <p><strong>Vaccine:</strong> {{this.vaccineName}}</p>
+                            <p><strong>Vaccination Date:</strong> {{this.vaccinationDate}}</p>
+                            <p><strong>Veterinarian:</strong> {{this.veterinarianName}}</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="status completed">{{this.status}}</span>
+                            </p>
+                        </div>
+
+                        <form
+                            action="/vaccinations/{{this.id}}/status"
+                            method="POST"
+                            class="status-form"
+                        >
+                            <label for="status-completed-{{this.id}}">
+                                Change Vaccination Status
+                            </label>
+
+                            <select
+                                name="status"
+                                id="status-completed-{{this.id}}"
+                                required
+                            >
+                                <option value="" selected disabled>Select new status</option>
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Overdue">Overdue</option>
+                            </select>
+
+                            <button type="submit">Update Status</button>
+                        </form>
+
+                    </div>
+                {{else}}
+                    <div class="empty">
+                        No completed vaccinations recorded on this date.
+                    </div>
+                {{/each}}
+
+            </div>
+
+        </section>
+
+        <!-- UPCOMING -->
+        <section class="section">
+
+            <div class="section-header">
+                <h2>Upcoming Vaccinations</h2>
+                <span class="section-count">{{upcomingCount}} Upcoming</span>
+            </div>
+
+            <div class="patient-grid">
+
+                {{#each upcoming}}
+                    <div class="patient-card">
+
+                        <h3>{{this.Patient.patientName}}</h3>
+                        <p>{{this.Patient.species}} · {{this.Patient.breed}}</p>
+
+                        <div class="patient-info">
+                            <p><strong>Vaccine:</strong> {{this.vaccineName}}</p>
+                            <p><strong>Next Due Date:</strong> {{this.nextDueDate}}</p>
+                            <p><strong>Veterinarian:</strong> {{this.veterinarianName}}</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="status upcoming">{{this.status}}</span>
+                            </p>
+                        </div>
+
+                        <form
+                            action="/vaccinations/{{this.id}}/status"
+                            method="POST"
+                            class="status-form"
+                        >
+                            <label for="status-upcoming-{{this.id}}">
+                                Change Vaccination Status
+                            </label>
+
+                            <select
+                                name="status"
+                                id="status-upcoming-{{this.id}}"
+                                required
+                            >
+                                <option value="" selected disabled>Select new status</option>
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Overdue">Overdue</option>
+                            </select>
+
+                            <button type="submit">Update Status</button>
+                        </form>
+
+                    </div>
+                {{else}}
+                    <div class="empty">
+                        No upcoming vaccinations found.
+                    </div>
+                {{/each}}
+
+            </div>
+
+        </section>
+
+        <!-- OVERDUE -->
+        <section class="section">
+
+            <div class="section-header">
+                <h2>Overdue Vaccinations</h2>
+                <span class="section-count">{{overdueCount}} Overdue</span>
+            </div>
+
+            <div class="patient-grid">
+
+                {{#each overdue}}
+                    <div class="patient-card">
+
+                        <h3>{{this.Patient.patientName}}</h3>
+                        <p>{{this.Patient.species}} · {{this.Patient.breed}}</p>
+
+                        <div class="patient-info">
+                            <p><strong>Vaccine:</strong> {{this.vaccineName}}</p>
+                            <p><strong>Due Date:</strong> {{this.nextDueDate}}</p>
+                            <p><strong>Veterinarian:</strong> {{this.veterinarianName}}</p>
+                            <p>
+                                <strong>Status:</strong>
+                                <span class="status overdue">{{this.status}}</span>
+                            </p>
+                        </div>
+
+                        <form
+                            action="/vaccinations/{{this.id}}/status"
+                            method="POST"
+                            class="status-form"
+                        >
+                            <label for="status-overdue-{{this.id}}">
+                                Change Vaccination Status
+                            </label>
+
+                            <select
+                                name="status"
+                                id="status-overdue-{{this.id}}"
+                                required
+                            >
+                                <option value="" selected disabled>Select new status</option>
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Overdue">Overdue</option>
+                            </select>
+
+                            <button type="submit">Update Status</button>
+                        </form>
+
+                    </div>
+                {{else}}
+                    <div class="empty">
+                        No overdue vaccinations found.
+                    </div>
+                {{/each}}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

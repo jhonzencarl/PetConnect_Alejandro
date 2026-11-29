@@ -1,0 +1,63 @@
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script type="application/json" id="success-messages">{{{json success_msg}}}</script>
+<script type="application/json" id="error-messages">{{{json error_msg}}}</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const successElement = document.getElementById("success-messages");
+    const errorElement = document.getElementById("error-messages");
+
+    const successMessages = successElement
+        ? JSON.parse(successElement.textContent || "[]")
+        : [];
+
+    const errorMessages = errorElement
+        ? JSON.parse(errorElement.textContent || "[]")
+        : [];
+
+    if (successMessages.length > 0) {
+        Swal.fire({
+            icon: "success",
+            title: "Success!",
+            text: successMessages[0],
+            confirmButtonText: "OK",
+            confirmButtonColor: "#2785c5"
+        });
+    } else if (errorMessages.length > 0) {
+        Swal.fire({
+            icon: "error",
+            title: "Something went wrong!",
+            text: errorMessages[0],
+            confirmButtonText: "OK",
+            confirmButtonColor: "#dc2626"
+        });
+    }
+
+    document.querySelectorAll(".confirm-save-form").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const currentForm = this;
+
+            Swal.fire({
+                icon: "question",
+                title: "Confirm Details",
+                text: "Are you sure you want to save? Please check all information first.",
+                showCancelButton: true,
+                confirmButtonText: "Yes, Save",
+                cancelButtonText: "Cancel",
+                confirmButtonColor: "#2785c5",
+                cancelButtonColor: "#6b7280"
+            }).then(function (result) {
+                if (result.isConfirmed) {
+                    currentForm.submit();
+                }
+            });
+        });
+    });
+
+});
+</script>

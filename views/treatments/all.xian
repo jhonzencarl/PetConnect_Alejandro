@@ -1,0 +1,251 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | VetTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263746;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            color: #176ba7;
+            font-size: 27px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th,
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #e7eef5;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            color: #176ba7;
+            background: #edf6fc;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #526174;
+        }
+
+        tbody tr:hover td {
+            background: #f8fbfe;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .ongoing {
+            background: #dceeff;
+            color: #176ba7;
+        }
+
+        .completed {
+            background: #d9f3e4;
+            color: #237447;
+        }
+
+        .empty {
+            text-align: center;
+            color: #8796a5;
+            padding: 35px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2785c5;
+            color: white;
+            text-decoration: none;
+            padding: 10px 16px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #176ba7;
+        }
+
+        @media(max-width: 800px) {
+            .main {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .table-container {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="treatments"}}
+
+    <main class="main">
+
+        <div class="page-header">
+
+            <div>
+                <h1>Treatment Tracking</h1>
+                <p>Monitor and manage treatment records for all patients.</p>
+            </div>
+
+            <a href="/treatments/create" class="btn">
+                + Add Treatment
+            </a>
+
+        </div>
+
+        <section class="table-container">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Patient</th>
+                        <th>Species</th>
+                        <th>Treatment</th>
+                        <th>Veterinarian</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {{#if treatments}}
+
+                        {{#each treatments}}
+
+                            <tr>
+                                <td>{{this.treatmentDate}}</td>
+
+                                <td>
+                                    {{this.Consultation.Patient.patientName}}
+                                </td>
+
+                                <td>
+                                    {{this.Consultation.Patient.species}}
+                                </td>
+
+                                <td>{{this.treatmentName}}</td>
+
+                                <td>{{this.veterinarianName}}</td>
+
+                                <td>
+                                    {{#if (eq this.status "Pending")}}
+                                        <span class="status pending">
+                                            Pending
+                                        </span>
+                                    {{else if (eq this.status "Ongoing")}}
+                                        <span class="status ongoing">
+                                            Ongoing
+                                        </span>
+                                    {{else}}
+                                        <span class="status completed">
+                                            Completed
+                                        </span>
+                                    {{/if}}
+                                </td>
+
+                                <td>
+                                    <a
+                                        href="/consultations/{{this.consultationId}}/treatments"
+                                        class="btn"
+                                    >
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+
+                        {{/each}}
+
+                    {{else}}
+
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No treatment records found.
+                            </td>
+                        </tr>
+
+                    {{/if}}
+
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+import express from "express";
+import { loginPage, login, logout, postRegister } from "../controllers/authController.js";
+const router = express.Router();
+router.get("/", (req,res)=>res.redirect("/login"));
+router.get("/login",loginPage);
+router.post("/login",login);
+router.get("/register",(req,res)=>res.render("register",{title:"PetCare Registration",error:null}));
+router.post("/register",postRegister);
+router.get("/logout",logout);
+export default router;

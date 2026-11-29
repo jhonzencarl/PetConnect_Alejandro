@@ -1,0 +1,234 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | VetTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263746;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #1e5f91;
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .page-header p {
+            color: #718096;
+            margin: 7px 0 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 16px;
+            border-radius: 7px;
+            background: #2785c5;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #176ba7;
+        }
+
+        .card {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .table th,
+        .table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5edf4;
+            font-size: 14px;
+        }
+
+        .table th {
+            background: #f1f7fc;
+            color: #315f80;
+            font-weight: bold;
+        }
+
+        .table tr:hover td {
+            background: #f8fbfe;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #718096;
+        }
+
+        .alert {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .success {
+            background: #e5f7ed;
+            color: #247647;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #a83232;
+        }
+
+        .diagnosis-text {
+            max-width: 280px;
+            white-space: normal;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .main {
+                margin-left: 220px;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="diagnosis-logs"}}
+
+    <main class="main">
+
+        <div class="page-header">
+            <div>
+                <h1>Diagnosis Logs</h1>
+                <p>View diagnosis records from all patient consultations.</p>
+            </div>
+
+            <a href="/diagnosis-logs/create" class="btn">
+                + Add Diagnosis
+            </a>
+        </div>
+
+        {{#if success_msg}}
+            <div class="alert success">{{success_msg}}</div>
+        {{/if}}
+
+        {{#if error_msg}}
+            <div class="alert error">{{error_msg}}</div>
+        {{/if}}
+
+        <section class="card">
+
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Diagnosis Date</th>
+                        <th>Patient</th>
+                        <th>Species</th>
+                        <th>Consultation Date</th>
+                        <th>Diagnosis</th>
+                        <th>Veterinarian</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {{#each diagnosisLogs}}
+                        <tr>
+                            <td>{{this.diagnosisDate}}</td>
+
+                            <td>
+                                {{#if this.Consultation.Patient}}
+                                    {{this.Consultation.Patient.patientName}}
+                                {{else}}
+                                    Not available
+                                {{/if}}
+                            </td>
+
+                            <td>
+                                {{#if this.Consultation.Patient}}
+                                    {{this.Consultation.Patient.species}}
+                                {{else}}
+                                    Not available
+                                {{/if}}
+                            </td>
+
+                            <td>
+                                {{#if this.Consultation}}
+                                    {{this.Consultation.consultationDate}}
+                                {{else}}
+                                    Not available
+                                {{/if}}
+                            </td>
+
+                            <td class="diagnosis-text">
+                                {{this.diagnosis}}
+                            </td>
+
+                            <td>{{this.veterinarianName}}</td>
+
+                            <td>
+                                {{#if this.Consultation}}
+                                    <a
+                                        href="/consultations/{{this.consultationId}}/diagnosis-logs"
+                                        class="btn">
+                                        View
+                                    </a>
+                                {{else}}
+                                    -
+                                {{/if}}
+                            </td>
+                        </tr>
+                    {{else}}
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No diagnosis records found.
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

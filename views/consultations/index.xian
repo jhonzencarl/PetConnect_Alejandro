@@ -1,0 +1,290 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | VetTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #26364a;
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .main h1 {
+            margin: 0 0 7px;
+            font-size: 27px;
+            color: #1e5f91;
+        }
+
+        .subtitle {
+            color: #8494a5;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #2785c5;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn:hover {
+            background: #176ba7;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .search {
+            width: 100%;
+            max-width: 350px;
+            padding: 11px 13px;
+            border: 1px solid #dce7ef;
+            border-radius: 7px;
+            margin-bottom: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .search:focus {
+            border-color: #2785c5;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid #edf1f5;
+            font-size: 13px;
+        }
+
+        th {
+            color: #8191a2;
+            font-weight: 600;
+            background: #f8fbfd;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            background: #e6f3fc;
+            color: #2785c5;
+        }
+
+        .completed {
+            background: #e5f7ed;
+            color: #218653;
+        }
+
+        .cancelled {
+            background: #fdeaea;
+            color: #c0392b;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #8494a5;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .success {
+            background: #e5f7ed;
+            color: #218653;
+        }
+
+        .error {
+            background: #fdeaea;
+            color: #c0392b;
+        }
+
+        @media(max-width: 900px) {
+            .main {
+                margin-left: 250px;
+                padding: 20px;
+            }
+
+            .card {
+                overflow-x: auto;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="consultations"}}
+
+    <main class="main">
+
+        <div class="header">
+            <div>
+                <h1>Consultation Management</h1>
+                <div class="subtitle">
+                    Manage veterinary consultations and patient examinations.
+                </div>
+            </div>
+
+            <a href="/consultations/create" class="btn">
+                + New Consultation
+            </a>
+        </div>
+
+        {{#if success_msg}}
+            {{#each success_msg}}
+                <div class="message success">{{this}}</div>
+            {{/each}}
+        {{/if}}
+
+        {{#if error_msg}}
+            {{#each error_msg}}
+                <div class="message error">{{this}}</div>
+            {{/each}}
+        {{/if}}
+
+        <section class="card">
+
+            <input
+                type="text"
+                id="searchInput"
+                class="search"
+                placeholder="Search patient or consultation..."
+            >
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Species</th>
+                            <th>Breed</th>
+                            <th>Date</th>
+                            <th>Chief Complaint</th>
+                            <th>Veterinarian</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="consultationTable">
+
+                        {{#each consultations}}
+                        <tr>
+                            <td>{{this.Patient.patientName}}</td>
+                            <td>{{this.Patient.species}}</td>
+                            <td>{{this.Patient.breed}}</td>
+                            <td>{{this.consultationDate}}</td>
+                            <td>{{this.chiefComplaint}}</td>
+                            <td>{{this.veterinarianName}}</td>
+
+                            <td>
+                                {{#if (eq this.status "Completed")}}
+                                    <span class="status completed">Completed</span>
+                                {{else}}
+                                    {{#if (eq this.status "Cancelled")}}
+                                        <span class="status cancelled">Cancelled</span>
+                                    {{else}}
+                                        <span class="status">Ongoing</span>
+                                    {{/if}}
+                                {{/if}}
+                            </td>
+
+                            <td>
+                                <a href="/consultations/{{this.id}}" class="btn">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {{else}}
+                        <tr>
+                            <td colspan="8" class="empty">
+                                No consultation records found.
+                            </td>
+                        </tr>
+                        {{/each}}
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        const searchInput = document.getElementById("searchInput");
+
+        searchInput.addEventListener("input", function () {
+            const searchValue = this.value.toLowerCase();
+            const rows = document.querySelectorAll("#consultationTable tr");
+
+            rows.forEach(row => {
+                row.style.display = row.textContent
+                    .toLowerCase()
+                    .includes(searchValue) ? "" : "none";
+            });
+        });
+    </script>
+
+</body>
+</html>

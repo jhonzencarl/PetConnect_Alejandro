@@ -1,0 +1,383 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetTrack | Add Diagnosis</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #26364a;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        /* Heading remains on the left */
+        .page-header {
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: #176ba7;
+            font-size: 27px;
+            margin: 0;
+        }
+
+        .subtitle {
+            color: #718096;
+            font-size: 14px;
+            margin-top: 8px;
+            margin-bottom: 0;
+        }
+
+        /* Only the form is centered */
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 850px;
+            margin: 0 auto;
+            box-shadow: 0 3px 12px rgba(40,100,150,0.05);
+        }
+
+        .section-title {
+            color: #176ba7;
+            font-size: 18px;
+            margin: 0 0 22px;
+            padding-bottom: 13px;
+            border-bottom: 1px solid #e4edf4;
+        }
+
+        .consultation-info {
+            background: #edf6fc;
+            border-left: 4px solid #2785c5;
+            padding: 18px;
+            border-radius: 7px;
+            margin-bottom: 25px;
+            font-size: 14px;
+            line-height: 1.9;
+            overflow-wrap: anywhere;
+        }
+
+        .consultation-info strong {
+            color: #176ba7;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #40546a;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5e1eb;
+            border-radius: 7px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+            color: #26364a;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #2785c5;
+            box-shadow: 0 0 0 2px rgba(39,133,197,0.1);
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        .required {
+            color: #dc3545;
+        }
+
+        .hint {
+            display: block;
+            color: #8493a3;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid #e4edf4;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #2785c5;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #176ba7;
+        }
+
+        .btn-secondary {
+            background: #e9f1f7;
+            color: #526579;
+        }
+
+        .btn-secondary:hover {
+            background: #dce9f2;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f1bfc4;
+        }
+
+        @media(max-width: 768px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .form-actions {
+                justify-content: stretch;
+            }
+
+            .form-actions .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="diagnosis-logs"}}
+
+    <main class="main">
+
+        <div class="page-header">
+            <h1>Add Diagnosis</h1>
+            <p class="subtitle">
+                Record a diagnosis for a patient consultation.
+            </p>
+        </div>
+
+        <div class="form-container">
+
+            <h2 class="section-title">Diagnosis Information</h2>
+
+            {{#if error_msg}}
+                {{#each error_msg}}
+                    <div class="alert alert-error">{{this}}</div>
+                {{/each}}
+            {{/if}}
+
+            <form
+                action="{{#if consultation}}/consultations/{{consultation.id}}/diagnosis-logs{{else}}/diagnosis-logs{{/if}}"
+                method="POST"
+            >
+
+                {{#if consultation}}
+
+                    <div class="consultation-info">
+                        <strong>Consultation ID:</strong> {{consultation.id}}<br>
+                        <strong>Consultation Date:</strong> {{consultation.consultationDate}}<br>
+                        <strong>Chief Complaint:</strong> {{consultation.chiefComplaint}}
+                    </div>
+
+                {{else}}
+
+                    <div class="form-group">
+                        <label for="consultationId">
+                            Patient Consultation <span class="required">*</span>
+                        </label>
+
+                        <select
+                            name="consultationId"
+                            id="consultationId"
+                            required
+                        >
+                            <option value="">-- Select Consultation --</option>
+
+                            {{#each consultations}}
+                                <option value="{{this.id}}">
+                                    Consultation #{{this.id}} -
+                                    {{this.Patient.patientName}} -
+                                    {{this.consultationDate}}
+                                </option>
+                            {{else}}
+                                <option value="" disabled>
+                                    No consultations available
+                                </option>
+                            {{/each}}
+                        </select>
+
+                        <span class="hint">
+                            Select the consultation where this diagnosis belongs.
+                        </span>
+                    </div>
+
+                {{/if}}
+
+                <div class="form-group">
+                    <label for="diagnosisDate">
+                        Diagnosis Date <span class="required">*</span>
+                    </label>
+
+                    <input
+                        type="date"
+                        name="diagnosisDate"
+                        id="diagnosisDate"
+                        required
+                    >
+
+                    <span class="hint">
+                        Select the date when the diagnosis was recorded.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="diagnosis">
+                        Diagnosis <span class="required">*</span>
+                    </label>
+
+                    <textarea
+                        name="diagnosis"
+                        id="diagnosis"
+                        placeholder="Enter the patient's diagnosis..."
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="veterinarianName">
+                        Veterinarian <span class="required">*</span>
+                    </label>
+
+                    <select
+                        name="veterinarianName"
+                        id="veterinarianName"
+                        required
+                    >
+                        <option value="">-- Select Veterinarian --</option>
+
+                        {{#each veterinarians}}
+                            <option value="{{this.fullName}}">
+                                {{this.fullName}}
+                            </option>
+                        {{else}}
+                            <option value="" disabled>
+                                No active veterinarians found
+                            </option>
+                        {{/each}}
+                    </select>
+
+                    <span class="hint">
+                        Select a veterinarian registered in VetTrack User Management.
+                    </span>
+                </div>
+
+                <div class="form-group">
+                    <label for="remarks">Remarks</label>
+
+                    <textarea
+                        name="remarks"
+                        id="remarks"
+                        placeholder="Additional observations or remarks..."
+                    ></textarea>
+                </div>
+
+                <div class="form-actions">
+
+                    <button type="submit" class="btn">
+                        Save Diagnosis
+                    </button>
+
+                    {{#if consultation}}
+                        <a
+                            href="/consultations/{{consultation.id}}/diagnosis-logs"
+                            class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    {{else}}
+                        <a
+                            href="/diagnosis-logs"
+                            class="btn btn-secondary">
+                            Cancel
+                        </a>
+                    {{/if}}
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <script>
+        const dateInput = document.getElementById("diagnosisDate");
+
+        const today = new Date();
+
+        const localDate = new Date(
+            today.getTime() - today.getTimezoneOffset() * 60000
+        ).toISOString().split("T")[0];
+
+        dateInput.value = localDate;
+        dateInput.max = localDate;
+    </script>
+
+</body>
+</html>

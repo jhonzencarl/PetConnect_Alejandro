@@ -1,0 +1,105 @@
+{{> head}}
+{{> pawstock-head}}
+<body>
+  {{> sidebar}}
+  <div class="paw-content">
+    {{#if success_msg}}<div class="flash flash-success" role="status">{{success_msg}}</div>{{/if}}
+    {{#if error_msg}}<div class="flash flash-error" role="alert">{{error_msg}}</div>{{/if}}
+  <main class="page">
+    <div class="page-heading">
+      <div><p class="eyebrow">POINT OF SALE</p><h1>Sales</h1><p class="muted">Choose products and add them to the order.</p></div>
+    </div>
+    <div class="sales-layout">
+      <section class="panel product-catalog">
+        <div class="panel-heading catalog-heading">
+          <div><h2>Popular products <span class="count-badge">{{products.length}}</span></h2><p class="muted">Select an item to add it to your order.</p></div>
+          {{#if products.length}}<label class="product-search">Search products<input id="product-search" type="search" placeholder="Name, SKU, or category" autocomplete="off"></label>{{/if}}
+        </div>
+        {{#if products.length}}
+        <div class="category-filters" id="category-filters" role="group" aria-label="Filter products by category">
+          <button class="category-filter is-active" type="button" data-category="all">All products</button>
+        </div>
+        <div class="product-grid" id="product-grid">
+          {{#each products}}
+          <article class="product-card"
+            data-product-id="{{id}}"
+            data-product-name="{{name}}"
+            data-product-sku="{{sku}}"
+            data-product-category="{{category}}"
+            data-product-image="{{imageUrl}}"
+            data-product-price="{{unitPrice}}"
+            data-product-stock="{{stock}}">
+            <div class="product-card-image">
+              {{#if imageUrl}}<img class="product-image" src="{{imageUrl}}" alt="{{name}}" loading="lazy"><span class="product-image-placeholder" hidden>🐾</span>
+              {{else}}<span class="product-image-placeholder">🐾</span>{{/if}}
+              <span class="product-category">{{category}}</span>
+            </div>
+            <div class="product-card-body">
+              <p class="product-card-sku">{{sku}}</p>
+              <h3>{{name}}</h3>
+              <div class="product-card-footer"><strong>₱{{priceFormatted}}</strong><button class="button button-primary product-add" type="button">＋ Add</button></div>
+              <small class="product-stock">{{stock}} in stock</small>
+            </div>
+          </article>
+          {{/each}}
+        </div>
+        <p class="catalog-no-results" id="catalog-no-results" hidden>No products match your search.</p>
+        {{else}}
+        <div class="empty-state"><span class="empty-icon">＋</span><p>No products available to sell</p><span>Add active products with stock before creating a sale.</span><a class="button button-primary" href="/products">Go to inventory</a></div>
+        {{/if}}
+      </section>
+
+      {{#if products.length}}
+      <aside class="panel checkout-panel">
+        <div class="panel-heading cart-heading"><div><h2>Your order</h2><p class="muted">Review items before checkout.</p></div><span class="count-badge" id="cart-count">0 items</span></div>
+        <form id="sale-form" action="/sales" method="POST">
+          <div class="cart-items" id="cart-items" aria-live="polite">
+            <div class="cart-empty"><span class="cart-empty-icon">🛒</span><p>Your cart is empty</p><span>Add a product to get started.</span></div>
+          </div>
+          <p class="cart-message" id="cart-message" role="status" aria-live="polite"></p>
+          <div class="cart-summary">
+            <label>Payment method<select name="paymentMethod" id="payment-method" required><option value="cash">Cash</option><option value="card">Card</option><option value="e-wallet">E-wallet</option><option value="bank transfer">Bank transfer</option></select></label><label id="cash-tendered-wrap">Cash received (₱)<input type="number" name="cashTendered" id="cash-tendered" min="0" step="0.01" inputmode="decimal" value="0.00"></label><label id="reference-wrap" hidden>Payment reference / approval no.<input type="text" name="referenceNumber" maxlength="100" autocomplete="off"></label><div class="cart-total"><span>Change</span><strong id="sale-change">₱0.00</strong></div>
+            <div class="cart-total"><span>Total</span><strong id="sale-total">₱0.00</strong></div>
+            <button class="button button-primary checkout-button" id="complete-sale" type="submit" disabled>Complete sale</button>
+          </div>
+          <template id="cart-item-template">
+            <div class="cart-item">
+              <div class="cart-item-product">
+                <span class="cart-item-image-wrap"><img class="cart-item-image" alt="" hidden><span class="cart-item-placeholder">🐾</span></span>
+                <span class="cart-item-details"><strong class="cart-item-name"></strong><small class="cart-item-price"></small></span>
+              </div>
+              <div class="cart-item-actions">
+                <div class="quantity-control"><button type="button" data-cart-change="-1" aria-label="Decrease quantity">−</button><span class="cart-item-quantity"></span><button type="button" data-cart-change="1" aria-label="Increase quantity">＋</button></div>
+                <strong class="cart-item-total"></strong>
+                <button class="cart-remove" type="button" aria-label="Remove item" title="Remove item">×</button>
+              </div>
+              <input class="cart-product-id" type="hidden">
+              <input class="cart-product-quantity" type="hidden">
+            </div>
+          </template>
+        </form>
+      </aside>
+      {{/if}}
+    </div>
+
+    <section class="panel">
+      <div class="panel-heading"><div><h2>Recent transactions</h2><p class="muted">Showing the latest 30 sales.</p></div></div>
+      {{#if sales.length}}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Sale</th><th>Date</th><th>Cashier</th><th>Items</th><th>Payment</th><th class="align-right">Total</th></tr></thead>
+        <tbody>{{#each sales}}
+          <tr>
+            <td class="strong"><a href="/sales/{{id}}/receipt">#{{id}} · Receipt</a></td><td>{{dateFormatted}}</td><td>{{cashier.name}}</td>
+            <td><details><summary>{{items.length}} item(s)</summary><ul class="sale-detail-list">{{#each items}}<li>{{quantity}} × {{productName}} <span>₱{{lineTotal}}</span></li>{{/each}}</ul></details></td>
+            <td><span class="payment-pill">{{paymentMethod}}</span></td><td class="align-right strong">₱{{totalFormatted}}</td>
+          </tr>
+        {{/each}}</tbody>
+      </table></div>
+      {{else}}
+      <div class="empty-state"><span class="empty-icon">◷</span><p>No transactions yet</p><span>Completed sales will appear here.</span></div>
+      {{/if}}
+    </section>
+  </main>
+  <script src="/sales.js" defer></script>
+  </div>
+{{> footer}}

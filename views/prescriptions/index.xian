@@ -1,0 +1,373 @@
+
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{title}} | VetTrack</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #edf6fc;
+            color: #263746;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px;
+            color: #176ba7;
+            font-size: 27px;
+        }
+
+        .page-header p {
+            margin: 0;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 11px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #2785c5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #176ba7;
+        }
+
+        .btn-back {
+            background: #e8f2f9;
+            color: #176ba7;
+            border: 1px solid #c9dfef;
+        }
+
+        .btn-back:hover {
+            background: #d9ebf8;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.05);
+        }
+
+        .info-card h3,
+        .table-container h3 {
+            margin: 0 0 18px;
+            color: #176ba7;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .info-item label {
+            display: block;
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .info-item span {
+            font-size: 14px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(30,80,120,.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th,
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e7eef5;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            color: #176ba7;
+            background: #edf6fc;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        tbody tr:hover td {
+            background: #f8fcff;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .active-status {
+            background: #dceeff;
+            color: #176ba7;
+        }
+
+        .completed-status {
+            background: #d9f3e4;
+            color: #237447;
+        }
+
+        .discontinued-status {
+            background: #fde2e2;
+            color: #a83232;
+        }
+
+        .empty {
+            text-align: center;
+            color: #8796a5;
+            padding: 35px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 13px;
+        }
+
+        .success {
+            background: #d9f3e4;
+            color: #237447;
+        }
+
+        .error {
+            background: #fde2e2;
+            color: #a83232;
+        }
+
+        @media(max-width: 800px) {
+            .main {
+                padding: 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .main {
+                margin-left: 0;
+                padding: 18px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-actions {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {{> sidebar activePage="prescriptions"}}
+
+    <main class="main">
+
+        {{#if success_msg}}
+            {{#each success_msg}}
+                <div class="message success">{{this}}</div>
+            {{/each}}
+        {{/if}}
+
+        {{#if error_msg}}
+            {{#each error_msg}}
+                <div class="message error">{{this}}</div>
+            {{/each}}
+        {{/if}}
+
+        <div class="page-header">
+
+            <div>
+                <h1>Prescription Management</h1>
+                <p>Manage medications prescribed during this consultation.</p>
+            </div>
+
+            <div class="header-actions">
+
+                <a
+                    href="/prescriptions"
+                    class="btn btn-back"
+                >
+                    ← Back to Prescriptions
+                </a>
+
+                <a
+                    href="/consultations/{{consultation.id}}/prescriptions/create"
+                    class="btn btn-primary"
+                >
+                    + Add Prescription
+                </a>
+
+            </div>
+
+        </div>
+
+        <section class="info-card">
+
+            <h3>Consultation Information</h3>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <label>Consultation ID</label>
+                    <span>#{{consultation.id}}</span>
+                </div>
+
+                <div class="info-item">
+                    <label>Consultation Date</label>
+                    <span>{{consultation.consultationDate}}</span>
+                </div>
+
+                <div class="info-item">
+                    <label>Chief Complaint</label>
+                    <span>{{consultation.chiefComplaint}}</span>
+                </div>
+
+                <div class="info-item">
+                    <label>Veterinarian</label>
+                    <span>{{consultation.veterinarianName}}</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="table-container">
+
+            <h3>Prescription Records</h3>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Medication</th>
+                        <th>Dosage</th>
+                        <th>Frequency</th>
+                        <th>Duration</th>
+                        <th>Quantity</th>
+                        <th>Veterinarian</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {{#if prescriptions}}
+
+                        {{#each prescriptions}}
+
+                            <tr>
+                                <td>{{this.prescriptionDate}}</td>
+                                <td>{{this.medicationName}}</td>
+                                <td>{{this.dosage}}</td>
+                                <td>{{this.frequency}}</td>
+                                <td>{{this.duration}}</td>
+                                <td>{{this.quantity}}</td>
+                                <td>{{this.veterinarianName}}</td>
+
+                                <td>
+                                    {{#if (eq this.status "Active")}}
+                                        <span class="status active-status">
+                                            Active
+                                        </span>
+                                    {{else if (eq this.status "Completed")}}
+                                        <span class="status completed-status">
+                                            Completed
+                                        </span>
+                                    {{else}}
+                                        <span class="status discontinued-status">
+                                            Discontinued
+                                        </span>
+                                    {{/if}}
+                                </td>
+                            </tr>
+
+                        {{/each}}
+
+                    {{else}}
+
+                        <tr>
+                            <td colspan="8" class="empty">
+                                No prescription records found for this consultation.
+                            </td>
+                        </tr>
+
+                    {{/if}}
+
+                </tbody>
+
+            </table>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

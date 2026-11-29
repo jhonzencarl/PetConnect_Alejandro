@@ -1,0 +1,33 @@
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;font-family:Arial,sans-serif;color:#263445}.client-shell{display:flex;min-height:100vh}.client-side{width:235px;background:#fff;border-right:1px solid #e5eaf0;padding:25px 18px;display:flex;flex-direction:column}.client-brand{font-size:20px;font-weight:bold;color:#245d91;margin:0 0 35px}.client-side a{display:block;text-decoration:none;color:#536273;padding:13px;border-radius:8px;margin:3px 0;font-size:14px}.client-side a.active,.client-side a:hover{background:#edf4fc;color:#286db5}.client-main{flex:1;min-width:0}.client-top{background:#fff;padding:20px 28px;border-bottom:1px solid #e5eaf0;display:flex;justify-content:space-between}.client-content{padding:28px}.client-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.client-card,.client-panel{background:#fff;border:1px solid #e7edf3;border-radius:12px;padding:20px}.client-card small{color:#7b8794}.client-card h2{font-size:27px;margin:10px 0;color:#286db5}.client-panel{margin-top:18px;overflow-x:auto}.client-panel h3{margin-top:0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.form-grid label{font-size:12px;color:#526174}.form-grid input,.form-grid select,.form-grid textarea{display:block;width:100%;padding:11px;border:1px solid #dce4ec;border-radius:7px;margin-top:6px;background:white}.form-grid button{background:#286db5;color:#fff;border:0;padding:12px 16px;border-radius:7px;cursor:pointer;grid-column:1/-1}.records{width:100%;border-collapse:collapse;font-size:13px;min-width:700px}.records th,.records td{text-align:left;padding:11px;border-bottom:1px solid #edf0f4}.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#eef2f7;color:#526174;font-size:11px;font-weight:bold}.status.Approved{background:#e8f7ef;color:#198754}.status.Pending{background:#fff5df;color:#9a6700}.status.Rejected,.status.Cancelled{background:#fdecec;color:#bd3d3d}.status.Completed{background:#eaf1ff;color:#2864a8}.notice{padding:11px 13px;border-radius:8px;margin:10px 0;background:#eff6ff;color:#285c91;font-size:13px}.flash-success{background:#eaf7ef;color:#237348}.flash-error{background:#fff0f0;color:#a33}@media(max-width:750px){.client-shell{display:block}.client-side{width:100%;padding:14px}.client-cards{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.client-content{padding:15px}}
+</style>
+<div class="client-shell">
+<aside class="client-side"><div class="client-brand">🐾 PetCare</div><a class="active" href="/client/dashboard">📊 Dashboard</a><a href="#appointments">📅 My Appointments</a><a href="#book">＋ Book Appointment</a><div style="margin-top:auto"><a href="/logout" style="color:#c34c4c">↪ Log Out</a></div></aside>
+<main class="client-main">
+<header class="client-top"><div><b>Client Dashboard</b><div style="font-size:12px;color:#8793a1;margin-top:5px">Welcome back, {{user.fullName}}</div></div><span style="font-size:13px;color:#6b7887">{{user.email}}</span></header>
+<div class="client-content">
+<h2>My PetCare Appointments</h2>
+{{#each success_msg}}<div class="notice flash-success">{{this}}</div>{{/each}}
+{{#each error_msg}}<div class="notice flash-error">{{this}}</div>{{/each}}
+<div class="client-cards">
+<div class="client-card"><small>Total Appointment Requests</small><h2>{{appointmentCount}}</h2></div>
+<div class="client-card"><small>Account Type</small><h2 style="font-size:20px">Client</h2></div>
+<div class="client-card"><small>Booking Process</small><h2 style="font-size:18px">Admin Approval</h2></div>
+</div>
+<section class="client-panel" id="book">
+<h3>Request an Appointment</h3>
+<div class="notice">Your requested schedule is not confirmed until the clinic admin approves it. The clinic may assign another available time.</div>
+<form action="/appointments/book" method="POST" class="form-grid">
+<label>Pet Name<input name="petName" required maxlength="100" placeholder="Enter your pet's name"></label>
+<label>Service Type<select name="serviceType" required><option value="General Examination">General Examination</option><option value="Vaccination">Vaccination</option><option value="Grooming">Grooming</option><option value="Surgery">Surgery</option><option value="Dental Care">Dental Care</option><option value="Deworming">Deworming</option><option value="Other">Other</option></select></label>
+<label>Preferred Veterinarian<select name="veterinarianId"><option value="">Any available veterinarian</option>{{#each veterinarians}}<option value="{{this.id}}">{{this.fullName}}</option>{{/each}}</select></label>
+<label>Preferred Date & Time<input type="datetime-local" name="appointmentDate" required></label>
+<label style="grid-column:1/-1">Reason / Notes<textarea name="notes" rows="3" maxlength="2000" placeholder="Describe your pet's concern or reason for visit"></textarea></label>
+<button type="submit">Submit Appointment Request</button>
+</form>
+</section>
+<section class="client-panel" id="appointments"><h3>My Appointment Requests & Schedule</h3>
+<table class="records"><thead><tr><th>Pet</th><th>Service</th><th>Requested / Confirmed Date</th><th>Veterinarian</th><th>Status</th><th>Clinic Note</th></tr></thead><tbody>
+{{#each appointments}}<tr><td>{{this.petName}}</td><td>{{this.serviceType}}</td><td>{{this.appointmentDateLabel}}</td><td>{{this.veterinarianName}}</td><td><span class="status {{this.status}}">{{this.status}}</span></td><td>{{this.adminNote}}</td></tr>{{else}}<tr><td colspan="6">You have no appointments yet.</td></tr>{{/each}}
+</tbody></table></section>
+</div></main></div>

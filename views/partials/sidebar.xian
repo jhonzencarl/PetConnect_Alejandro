@@ -1,0 +1,27 @@
+<style>
+.pet-sidebar{position:fixed;left:0;top:0;width:230px;height:100vh;overflow-y:auto;background:#fff;border-right:1px solid #e4eaf0;padding:22px 14px;z-index:20;font-family:Arial,sans-serif}.pet-brand{display:flex;align-items:center;gap:9px;padding:4px 8px 25px;border-bottom:1px solid #edf0f4;color:#24384c;font-weight:700;font-size:18px}.pet-logo{background:#eaf3ff;color:#286db5;border-radius:8px;padding:8px}.pet-section{font-size:10px;color:#9aa5b1;letter-spacing:1px;margin:22px 10px 8px}.pet-sidebar a{display:block;text-decoration:none;color:#596879;padding:10px 12px;margin:3px 0;border-radius:7px;font-size:12px}.pet-sidebar a:hover,.pet-sidebar a.active{background:#edf4fc;color:#286db5;font-weight:700}.pet-sidebar a.active{border-left:3px solid #286db5}@media(max-width:700px){.pet-sidebar{position:relative;width:100%;height:auto}.pet-sidebar .pet-section{margin-top:12px}}
+.admin-compact-sidebar{padding:18px 14px}.admin-compact-sidebar .pet-section{margin:2px 5px 14px}.admin-compact-sidebar .pet-section:not(:first-child){margin-top:24px}.admin-compact-sidebar a{padding:8px 7px;margin:4px 0;font-size:12px}.admin-compact-sidebar a.active{background:transparent;color:#596879;font-weight:400;border-left:0}
+</style>
+{{#if (eq user.role 'admin')}}
+<aside class="pet-sidebar admin-compact-sidebar">
+  <div class="pet-section">MAIN</div>
+  <a href="/admin/dashboard" class="{{#if (eq activePage 'dashboard')}}active{{/if}}">◉ Dashboard</a>
+
+  <div class="pet-section">CLINIC</div>
+  <a href="/patients" class="{{#if (eq activePage 'patients')}}active{{/if}}">♧ Patients</a>
+  <a href="/owners" class="{{#if (eq activePage 'owners')}}active{{/if}}">♙ Pet Owners</a>
+  <a href="/appointments" class="{{#if (eq activePage 'appointments')}}active{{/if}}">▦ Appointment Scheduling</a>
+  <a href="/reports" class="{{#if (eq activePage 'reports')}}active{{/if}}">▦ Reports</a>
+</aside>
+{{else}}
+<aside class="pet-sidebar"><div class="pet-brand"><span class="pet-logo">🐾</span> PetCare</div>
+<div class="pet-section">MAIN</div>
+<a href="/admin/dashboard" class="{{#if (eq activePage 'dashboard')}}active{{/if}}">◉ Dashboard</a>
+<div class="pet-section">CLINIC</div>
+<a href="/patients">♧ Patients</a><a href="/owners">♙ Pet Owners</a><a href="/appointments">▦ Appointment Scheduling</a><a href="/reports">▦ Reports</a>
+<div class="pet-section">MEDICAL RECORDS</div>
+<a href="/consultations">✚ Consultations</a><a href="/diagnosis-logs">☷ Diagnosis Logs</a><a href="/treatments">✧ Treatments</a><a href="/prescriptions">▤ Prescriptions</a><a href="/vaccinations">♡ Vaccinations</a>
+{{#if (eq user.role 'cashier')}}<div class="pet-section">CASHIER</div><a href="/sales">▣ Point of Sale</a>{{/if}}
+<div class="pet-section">ACCOUNT</div><a href="/logout" style="color:#c34c4c">↪ Log Out</a>
+</aside>
+{{/if}}

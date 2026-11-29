@@ -1,0 +1,15 @@
+{{> head}}
+<body class="receipt-page">
+<main class="receipt">
+  <div class="receipt-brand">🐾 PetCare <span>· PawStock</span></div>
+  <h1>SALES RECEIPT</h1><p class="receipt-muted">Receipt #{{sale.id}}</p>
+  <div class="receipt-meta"><div><span>Date</span><strong>{{sale.dateFormatted}}</strong></div><div><span>Cashier</span><strong>{{sale.cashierName}}</strong></div><div><span>Payment</span><strong>{{sale.paymentMethod}}</strong></div>{{#if sale.referenceNumber}}<div><span>Reference</span><strong>{{sale.referenceNumber}}</strong></div>{{/if}}</div>
+  <table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>{{#each sale.items}}<tr><td>{{productName}}<small>{{sku}}</small></td><td>{{quantity}}</td><td>₱{{unitPrice}}</td><td>₱{{lineTotal}}</td></tr>{{/each}}</tbody></table>
+  <div class="receipt-total"><div><span>Total</span><strong>₱{{sale.totalFormatted}}</strong></div><div><span>Cash received</span><strong>₱{{sale.tenderedFormatted}}</strong></div><div><span>Change</span><strong>₱{{sale.changeFormatted}}</strong></div></div>
+  <p class="receipt-thanks">Thank you for your purchase!</p>
+  <div class="receipt-actions"><button onclick="window.print()">Print receipt</button><a href="/sales">Back to POS</a></div>
+</main>
+<style>
+*{box-sizing:border-box}.receipt-page{margin:0;background:#f3f5f8;color:#182433;font:14px Arial,sans-serif;padding:30px}.receipt{max-width:680px;margin:0 auto;background:#fff;padding:34px;border:1px solid #e4e9ef;border-radius:12px}.receipt-brand{font-weight:800;font-size:20px}.receipt-brand span,.receipt-muted,.receipt-meta span{color:#778494}.receipt h1{text-align:center;font-size:19px;letter-spacing:2px;margin:28px 0 4px}.receipt-muted{text-align:center}.receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px 0;border-top:1px dashed #ccd3dc;border-bottom:1px dashed #ccd3dc;margin:22px 0}.receipt-meta div,.receipt-total div{display:flex;justify-content:space-between;gap:12px}.receipt-meta div{flex-direction:column}.receipt table{width:100%;border-collapse:collapse}.receipt th,.receipt td{text-align:left;padding:11px 6px;border-bottom:1px solid #edf0f3}.receipt th:last-child,.receipt td:last-child{text-align:right}.receipt td small{display:block;color:#778494;margin-top:3px}.receipt-total{margin:20px 0 0 auto;max-width:300px}.receipt-total div{padding:6px 0}.receipt-total div:first-child{font-size:18px;border-bottom:1px solid #dce2e9;padding-bottom:12px;margin-bottom:6px}.receipt-thanks{text-align:center;margin:28px 0;color:#536477}.receipt-actions{display:flex;justify-content:center;gap:12px}.receipt-actions button,.receipt-actions a{padding:11px 16px;border:0;border-radius:7px;background:#245f9e;color:white;text-decoration:none;font-weight:700;cursor:pointer}@media print{body{background:#fff;padding:0}.receipt{border:0;max-width:none;padding:0}.receipt-actions{display:none}}
+</style>
+</body>

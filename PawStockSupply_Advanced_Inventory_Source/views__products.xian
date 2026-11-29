@@ -1,0 +1,56 @@
+{{> head}}
+<body>
+  {{> navigation}}
+  <main class="page">
+    <div class="page-heading">
+      <div><p class="eyebrow">PRODUCT CATALOG</p><h1>Inventory</h1><p class="muted">Manage your products, prices, and stock levels.</p></div>
+      <a class="button button-primary" href="#add-product">＋ Add product</a>
+    </div>
+    <section class="panel form-panel" id="add-product">
+      <div class="panel-heading"><div><h2>Add a product</h2><p class="muted">New items are available for sale immediately.</p></div></div>
+      <form class="product-form" action="/products" method="POST" enctype="multipart/form-data">
+        <label>Product name<input name="name" maxlength="120" placeholder="e.g. Salmon bites" required></label>
+        <label>SKU<input name="sku" maxlength="64" placeholder="e.g. PET-001" required></label>
+        <label>Category<input name="category" maxlength="80" placeholder="e.g. Treats" value="Other" required></label>
+        <label>Product image URL<input name="imageUrl" maxlength="2048" placeholder="https://… or /images/product.jpg"></label>
+        <label>Choose image file<input name="productImage" type="file" accept="image/jpeg,image/png,image/webp"><small>JPEG, PNG, or WebP · up to 5 MB</small></label>
+        <label>Unit price<input name="unitPrice" type="number" min="0" step="0.01" placeholder="0.00" required></label>
+        <label>Starting stock<input name="stock" type="number" min="0" step="1" value="0" required></label>
+        <label>Reorder at<input name="reorderLevel" type="number" min="0" step="1" value="5" required></label>
+        <button class="button button-primary form-submit" type="submit">Save product</button>
+      </form>
+    </section>
+    <section class="panel">
+      <div class="panel-heading inventory-heading">
+        <div><h2>Active products <span class="count-badge">{{products.length}}</span></h2><p class="muted">Update stock and product details right here.</p></div>
+        <form class="search-form" method="GET" action="/products"><input name="search" value="{{search}}" placeholder="Search name, SKU, or category" aria-label="Search products"><button class="button button-secondary" type="submit">Search</button>{{#if search}}<a class="small-link" href="/products">Clear</a>{{/if}}</form>
+      </div>
+      {{#if products.length}}
+      <div class="table-wrap"><table class="inventory-table">
+        <thead><tr><th>Product</th><th>SKU</th><th>Category</th><th>Image URL</th><th>Choose image</th><th>Price (₱)</th><th>Stock</th><th>Reorder at</th><th>Actions</th></tr></thead>
+        <tbody>
+          {{#each products}}
+          <tr>
+            <td><input class="table-input product-name" name="name" value="{{name}}" maxlength="120" required form="update-product-{{id}}" aria-label="Product name"></td>
+            <td><input class="table-input sku-input" name="sku" value="{{sku}}" maxlength="64" required form="update-product-{{id}}" aria-label="SKU"></td>
+            <td><input class="table-input category-input" name="category" value="{{category}}" maxlength="80" required form="update-product-{{id}}" aria-label="Category"></td>
+            <td><input class="table-input image-url-input" name="imageUrl" value="{{imageUrl}}" maxlength="2048" form="update-product-{{id}}" aria-label="Product image URL"></td>
+            <td><input class="table-input product-image-file" name="productImage" type="file" accept="image/jpeg,image/png,image/webp" form="update-product-{{id}}" aria-label="Choose replacement product image"></td>
+            <td><input class="table-input numeric-input" name="unitPrice" value="{{unitPrice}}" type="number" min="0" step="0.01" required form="update-product-{{id}}" aria-label="Unit price"></td>
+            <td><span class="stock-pill {{#if isLowStock}}stock-low{{else}}stock-ok{{/if}}">{{stock}} in stock</span><input class="table-input numeric-input stock-input" name="stock" value="{{stock}}" type="number" min="0" step="1" required form="update-product-{{id}}" aria-label="Stock quantity"></td>
+            <td><input class="table-input numeric-input reorder-input" name="reorderLevel" value="{{reorderLevel}}" type="number" min="0" step="1" required form="update-product-{{id}}" aria-label="Reorder level"></td>
+            <td class="actions-cell">
+              <form id="update-product-{{id}}" action="/products/{{id}}/update" method="POST" enctype="multipart/form-data"></form>
+              <button class="button button-secondary button-small" type="submit" form="update-product-{{id}}">Save</button>
+              <form action="/products/{{id}}/archive" method="POST" onsubmit="return confirm('Remove this product from active inventory?')"><button class="button button-danger button-small" type="submit">Remove</button></form>
+            </td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table></div>
+      {{else}}
+      <div class="empty-state"><span class="empty-icon">▦</span><p>{{#if search}}No products match “{{search}}”{{else}}No products yet{{/if}}</p><span>{{#if search}}Try another search or clear the filter.{{else}}Add your first product above to start tracking stock.{{/if}}</span></div>
+      {{/if}}
+    </section>
+  </main>
+{{> footer}}
